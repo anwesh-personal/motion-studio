@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { driverLabel, effects, type EffectDriver } from 'motion-studio'
 import { aiPrompt } from '../prompts'
 import { imageFor } from '../lib/photos'
@@ -100,6 +100,27 @@ export function Studio() {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const shareRef = useRef<HTMLDialogElement>(null)
   const shareCanvasRef = useRef<HTMLCanvasElement>(null)
+  const mainRef = useRef<HTMLDivElement>(null)
+  const stageRef = useRef<HTMLDivElement>(null)
+
+  function resetScroll() {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+    document.documentElement.scrollTop = 0
+    document.body.scrollTop = 0
+    if (document.scrollingElement) document.scrollingElement.scrollTop = 0
+    if (mainRef.current) {
+      mainRef.current.scrollTop = 0
+      mainRef.current.scrollLeft = 0
+    }
+    if (stageRef.current) {
+      stageRef.current.scrollTop = 0
+      stageRef.current.scrollLeft = 0
+    }
+    mainRef.current?.querySelectorAll<HTMLElement>('.code-box').forEach((el) => {
+      el.scrollTop = 0
+      el.scrollLeft = 0
+    })
+  }
 
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -112,6 +133,23 @@ export function Studio() {
   useEffect(() => {
     setCanShare(typeof navigator.share === 'function')
   }, [])
+
+  useLayoutEffect(() => {
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
+    const active = document.activeElement
+    if (
+      active instanceof HTMLElement &&
+      active !== document.body &&
+      active.tagName !== 'INPUT' &&
+      active.tagName !== 'TEXTAREA' &&
+      !active.closest('dialog')
+    ) {
+      active.blur()
+    }
+    resetScroll()
+    const frame = requestAnimationFrame(resetScroll)
+    return () => cancelAnimationFrame(frame)
+  }, [openId, cards, stageKey])
 
   useEffect(() => {
     if (!cards) {
@@ -183,16 +221,19 @@ export function Studio() {
   }
 
   function showDashboard() {
+    const already = cards
     setCards(true)
     window.history.replaceState(null, '', window.location.pathname)
     document.title = HOME_TITLE
+    if (already) resetScroll()
   }
 
   function goHome() {
+    const already = cards
     setCards(true)
     window.history.replaceState(null, '', '/')
     document.title = HOME_TITLE
-    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })
+    if (already) resetScroll()
   }
 
   function step(delta: number) {
@@ -278,7 +319,7 @@ export function Studio() {
         </div>
       </aside>
 
-      <div className="main">
+      <div className="main" ref={mainRef}>
         <header className="top">
           <div className="top-left">
             <button type="button" className="brand-lockup" onClick={goHome} aria-label="Motion Studio, back to dashboard">
@@ -297,7 +338,14 @@ export function Studio() {
               <button type="button" aria-pressed={cards} onClick={showDashboard}>
                 Dashboard
               </button>
-              <button type="button" aria-pressed={!cards} onClick={() => { if (cards && open) choose(open.id) }}>
+              <button
+                type="button"
+                aria-pressed={!cards}
+                onClick={() => {
+                  if (cards && open) choose(open.id)
+                  else resetScroll()
+                }}
+              >
                 Stage
               </button>
             </div>
@@ -471,7 +519,7 @@ export function Studio() {
                   <CopyButton text={code} idle="Copy .tsx" done="Copied!" />
                 </div>
               </div>
-              <div className="stage">
+              <div className="stage" ref={stageRef}>
                 <View key={`${open.id}-${stageKey}`} />
               </div>
             </div>
