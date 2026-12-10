@@ -57,7 +57,7 @@ function parseArgs(argv) {
 
 function printHelp() {
   console.log(`
-Motion Studio CLI — 58 standalone React + TypeScript web effects (zero runtime deps)
+Motion Studio CLI — 72 standalone React + TypeScript web effects (zero runtime deps)
 
 Usage:
   npx github:anwesh-personal/motion-studio list
@@ -89,7 +89,7 @@ function cmdAdd(catalog, ids, flags) {
   const targets = flags.all ? catalog : ids.map((id) => byId.get(id)).filter(Boolean)
 
   if (!flags.all && ids.length === 0) {
-    console.error('Missing effect id. Run `list` to see all 55 ids, or pass `--all`.')
+    console.error('Missing effect id. Run `list` to see all 72 ids, or pass `--all`.')
     process.exit(1)
   }
 
@@ -134,7 +134,7 @@ function cmdAdd(catalog, ids, flags) {
 function cmdInfo(catalog, id) {
   const item = catalog.find((entry) => entry.id === id)
   if (!item) {
-    console.error(`Unknown effect: ${id}. Run \`list\` to see all 55 ids.`)
+    console.error(`Unknown effect: ${id}. Run \`list\` to see all 72 ids.`)
     process.exit(1)
   }
   const hasSrc = /\bsrc\b\s*[?=:]/.test(item.raw)
@@ -164,7 +164,7 @@ function cmdInitAgent(flags) {
     fs.writeFileSync(abs, w.content, 'utf8')
     console.log(`  ✓ installed ${w.dest}`)
   }
-  console.log('\nYour AI agent (Cursor, Codex, Antigravity, Claude Code) now knows all 55 Motion Studio effects and how to install & customize them.\n')
+  console.log('\nYour AI agent (Cursor, Codex, Antigravity, Claude Code) now knows all 72 Motion Studio effects and how to install & customize them.\n')
 }
 
 const { cmd, rest, flags } = parseArgs(process.argv.slice(2))

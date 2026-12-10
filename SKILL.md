@@ -1,6 +1,6 @@
 ---
 name: motion-studio
-description: Add, customize, or build any of the 55 standalone React + TypeScript web animation effects from Motion Studio (Cursor, Codex, Antigravity, Claude Code, Windsurf, Copilot).
+description: Add, customize, or build any of the 72 standalone React + TypeScript web animation effects from Motion Studio (Cursor, Codex, Antigravity, Claude Code, Windsurf, Copilot).
 ---
 
 # Motion Studio Agent Skill
@@ -12,7 +12,7 @@ Use this skill whenever the user asks to add a high-craft interactive web effect
 Pull any effect directly as a 100% standalone `.tsx` file into the user's codebase — no runtime npm package required:
 
 ```bash
-# List all 55 effects
+# List all 72 effects
 npx github:anwesh-personal/motion-studio list
 
 # Add one or more standalone components into src/components/motion/
@@ -21,16 +21,17 @@ npx github:anwesh-personal/motion-studio add book-flip sky-tear particle-portrai
 # Specify a custom destination folder (e.g. Next.js app router)
 npx github:anwesh-personal/motion-studio add shatter --dir components/motion
 
-# Add all 55 standalone components
+# Add all 72 standalone components
 npx github:anwesh-personal/motion-studio add --all
 ```
 
-## Available Effects (58)
+## Available Effects (72)
 
 - **3D, Spatial & Graphs:** `villa-tour`, `orbital-graph`, `exploded-view`, `depth-parallax`, `book-flip`, `cube-transition`, `bend`, `page-curl`, `walk-through-zoom`, `screen-zoom`, `record-wall`, `video-ribbon`, `grid-collage`, `shatter`, `rift-transition`, `blinds-transition`, `spiral-gallery`
 - **Canvas, Camera & Particles:** `gesture-particles`, `particle-portrait`, `before-after-hero`, `sky-tear`, `askew-reveal`, `god-rays`, `kaleidoscope`, `galaxy-hover`, `heat-map`, `halftone-hover`, `dither-explosion`, `dot-matrix-reveal`, `liquid-distortion`, `liquid-drag`, `prism`, `pixelate`, `warped-grid`, `ascii-animation`
 - **Kinetic Type & Editorial:** `text-mask`, `background-text`, `text-scramble`, `wave-text`, `variable-font`, `text-on-path`, `brush-stroke`, `line-boil`, `grainy-gradient`, `article-morph`, `floral-scramble`
 - **Transitions & Playful Motion:** `venom-button`, `image-accordion`, `push-transition`, `split-screen`, `eyes-follow`, `pixel-animals`, `season-swap`, `motion-path`, `repeater`, `stop-motion`, `wiggle`, `ping-pong`
+- **Flagship Plates:** `neural-loom`, `sculpture-study`, `material-foundry`, `bionic-telemetry`, `organic-circuit`, `dual-synthesis`, `xray-scanner`, `cloud-command`, `longevity-matrix`, `ferrofluid-canvas`, `blueprint-grid`, `clause-inspector`, `aurora-monolith`, `celestial-horizon`
 
 ## Rules When Integrating Into a User's Project
 

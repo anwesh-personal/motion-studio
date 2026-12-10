@@ -53,6 +53,20 @@ import { venomButton } from './effects/venom-button'
 import { videoRibbon } from './effects/video-ribbon'
 import { villaTour } from './effects/villa-tour'
 import { walkThroughZoom } from './effects/walk-through-zoom'
+import { neuralLoom } from './effects/neural-loom'
+import { sculptureStudy } from './effects/sculpture-study'
+import { materialFoundry } from './effects/material-foundry'
+import { bionicTelemetry } from './effects/bionic-telemetry'
+import { organicCircuit } from './effects/organic-circuit'
+import { dualSynthesis } from './effects/dual-synthesis'
+import { xrayScanner } from './effects/xray-scanner'
+import { cloudCommand } from './effects/cloud-command'
+import { longevityMatrix } from './effects/longevity-matrix'
+import { ferrofluidCanvas } from './effects/ferrofluid-canvas'
+import { blueprintGrid } from './effects/blueprint-grid'
+import { clauseInspector } from './effects/clause-inspector'
+import { auroraMonolith } from './effects/aurora-monolith'
+import { celestialHorizon } from './effects/celestial-horizon'
 import { warpedGrid } from './effects/warped-grid'
 import { waveText } from './effects/wave-text'
 import { wiggle } from './effects/wiggle'
@@ -121,6 +135,20 @@ const catalog: readonly EffectDefinition[] = [
   orbitalGraph,
   gestureParticles,
   villaTour,
+  neuralLoom,
+  sculptureStudy,
+  materialFoundry,
+  bionicTelemetry,
+  organicCircuit,
+  dualSynthesis,
+  xrayScanner,
+  cloudCommand,
+  longevityMatrix,
+  ferrofluidCanvas,
+  blueprintGrid,
+  clauseInspector,
+  auroraMonolith,
+  celestialHorizon,
 ]
 
 const premium = new Set([
@@ -146,6 +174,20 @@ const premium = new Set([
   'orbital-graph',
   'gesture-particles',
   'villa-tour',
+  'neural-loom',
+  'sculpture-study',
+  'material-foundry',
+  'bionic-telemetry',
+  'organic-circuit',
+  'dual-synthesis',
+  'xray-scanner',
+  'cloud-command',
+  'longevity-matrix',
+  'ferrofluid-canvas',
+  'blueprint-grid',
+  'clause-inspector',
+  'aurora-monolith',
+  'celestial-horizon',
 ])
 
 export const effects: readonly EffectDefinition[] = catalog.map((effect) =>

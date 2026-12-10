@@ -1,6 +1,6 @@
 # Motion Studio
 
-**58 standalone, zero-dependency interactive React + TypeScript web effects** — built by [Anwesh Rath](https://www.anwe.sh).
+**72 standalone, zero-dependency interactive React + TypeScript web effects** — built by [Anwesh Rath](https://www.anwe.sh).
 
 Copy a self-contained `.tsx` file, install any component via the `npx` CLI (shadcn-style), import directly from GitHub, or hand the standalone prompt / skill to **Cursor, Codex, Antigravity, or Claude Code**.
 
@@ -8,7 +8,7 @@ Copy a self-contained `.tsx` file, install any component via the `npx` CLI (shad
 ![React 18+](https://img.shields.io/badge/React-18%2B-61dafb?style=flat-square)
 ![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178c6?style=flat-square)
 ![Zero Runtime Deps](https://img.shields.io/badge/Runtime%20Deps-0-22c55e?style=flat-square)
-![58 Effects](https://img.shields.io/badge/Effects-58-f5f2eb?style=flat-square)
+![72 Effects](https://img.shields.io/badge/Effects-72-f5f2eb?style=flat-square)
 
 ---
 
@@ -19,7 +19,7 @@ Copy a self-contained `.tsx` file, install any component via the `npx` CLI (shad
 Pull any effect straight into your project as a **100% standalone `.tsx` file** with only the exact helpers it needs inlined:
 
 ```bash
-# Browse all 55 effect IDs
+# Browse all 72 effect IDs
 npx github:anwesh-personal/motion-studio list
 
 # Add one or more standalone components into src/components/motion/
@@ -28,7 +28,7 @@ npx github:anwesh-personal/motion-studio add book-flip sky-tear particle-portrai
 # Specify a custom folder (Next.js App Router, Remix, Astro, Vite...)
 npx github:anwesh-personal/motion-studio add shatter --dir components/motion
 
-# Pull all 55 standalone components at once
+# Pull all 72 standalone components at once
 npx github:anwesh-personal/motion-studio add --all
 ```
 
@@ -52,7 +52,7 @@ export default function Hero() {
 
 ### 2. Interactive Studio Dashboard (Copy `.tsx`, Download, or Copy AI Prompt)
 
-Run the live studio locally to test all 55 effects, inspect standalone code, download `.tsx` files, or copy standalone IDE prompts:
+Run the live studio locally to test all 72 effects, inspect standalone code, download `.tsx` files, or copy standalone IDE prompts:
 
 ```bash
 git clone https://github.com/anwesh-personal/motion-studio.git
@@ -73,7 +73,7 @@ Inside the Studio you get:
 
 ### 3. AI Agents (Cursor, Codex, Antigravity, Claude Code, Windsurf, Copilot)
 
-Teach your AI coding assistant all 55 effects and integration rules in one command:
+Teach your AI coding assistant all 72 effects and integration rules in one command:
 
 ```bash
 npx github:anwesh-personal/motion-studio init-agent --target all
@@ -104,7 +104,7 @@ import { Shatter, BookFlip, ParticlePortrait, SkyTear } from 'motion-studio'
 
 ---
 
-## All 58 Effects
+## All 72 Effects
 
 | Category | Effects (`id`) |
 | --- | --- |
@@ -112,6 +112,7 @@ import { Shatter, BookFlip, ParticlePortrait, SkyTear } from 'motion-studio'
 | **Canvas, Camera & Particles (18)** | `gesture-particles` ★ · `particle-portrait` ★ · `before-after-hero` ★ · `sky-tear` ★ · `askew-reveal` ★ · `god-rays` ★ · `kaleidoscope` ★ · `galaxy-hover` ★ · `halftone-hover` ★ · `dither-explosion` ★ · `liquid-distortion` ★ · `liquid-drag` ★ · `heat-map` · `dot-matrix-reveal` · `prism` · `pixelate` · `warped-grid` · `ascii-animation` |
 | **Kinetic Type & Editorial (11)** | `text-mask` ★ · `background-text` · `text-scramble` · `wave-text` · `variable-font` · `text-on-path` · `brush-stroke` · `line-boil` · `grainy-gradient` · `article-morph` · `floral-scramble` |
 | **Transitions & Playful Motion (12)** | `venom-button` ★ · `image-accordion` · `push-transition` · `split-screen` · `eyes-follow` · `pixel-animals` · `season-swap` · `motion-path` · `repeater` · `stop-motion` · `wiggle` · `ping-pong` |
+| **Flagship Plates (14)** | `neural-loom` ★ · `sculpture-study` ★ · `material-foundry` ★ · `bionic-telemetry` ★ · `organic-circuit` ★ · `dual-synthesis` ★ · `xray-scanner` ★ · `cloud-command` ★ · `longevity-matrix` ★ · `ferrofluid-canvas` ★ · `blueprint-grid` ★ · `clause-inspector` ★ · `aurora-monolith` ★ · `celestial-horizon` ★ |
 
 ★ = Highlighted **Premium** showcase effects.
 

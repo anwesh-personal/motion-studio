@@ -169,6 +169,132 @@ const custom: Record<string, EffectTips> = {
     ],
     bestFor: 'Interactive product headquarters (e.g. AI Standards: Sidechain, Nexus, Harnesses, RathOS), 3D showrooms, virtual villas & museums',
   },
+  'neural-loom': {
+    props: ['src?: string', 'className?: string'],
+    ideas: [
+      'Retarget the four capability cards by editing the `CAPS` copy so each pulse route names a real product pillar.',
+      'Move `NODES` if your photo places the lattice higher or lower, so the amber edges sit on the physical rods.',
+      'Swap the amber `#ffc27a` for a brand signal color; the glass cards pick it up on the active border.',
+    ],
+    bestFor: 'AI platform feature grids, infrastructure narratives, capability bento sections',
+  },
+  'sculpture-study': {
+    props: ['src?: string', 'className?: string'],
+    ideas: [
+      'Pass a product render via `src` and keep the Swiss telemetry frame as the museum plinth.',
+      'Add a finish by extending `FINISHES` with a CSS filter and a specular spot color.',
+      'Tighten `rotateX` / `rotateY` clamps for a heavier object that should not tumble.',
+    ],
+    bestFor: 'Furniture and object studies, material lookbooks, gallery landing pages',
+  },
+  'material-foundry': {
+    props: ['src?: string', 'className?: string'],
+    ideas: [
+      'Point `src` at a hero product shot. Each pass is baked from that photo, not a second asset.',
+      'Add a pass inside `bakePass` if you need a brand-specific thermal or clay grade.',
+      'The rim light follows the pointer; park the default at `light.current` for a still key light.',
+    ],
+    bestFor: 'Automotive and jewelry configurators, material science explainers, render studies',
+  },
+  'bionic-telemetry': {
+    props: ['src?: string', 'className?: string'],
+    ideas: [
+      'Move each anchor `x` / `y` onto the joint or surface you want called out in your hardware photo.',
+      'Replace the four spec strings with live values from your own data before render.',
+      'The chassis tilts a few degrees toward the pointer; lower the `14` / `16` multipliers for a heavier object.',
+    ],
+    bestFor: 'Robotics and medical device heroes, hardware spec sheets, product teardowns',
+  },
+  'organic-circuit': {
+    props: ['src?: string', 'className?: string'],
+    ideas: [
+      'Use a dark macro photo via `src` so the emerald tendrils and gold nodes read as growth on the plate.',
+      'Add board nodes in `BOARDS` to trace a path through your own circuit photograph.',
+      'The pulse counter is local state; wire it to a real event if the interaction should log engagement.',
+    ],
+    bestFor: 'Biotech and climate tech heroes, living-system diagrams, research lab landing pages',
+  },
+  'dual-synthesis': {
+    props: ['src?: string', 'className?: string'],
+    ideas: [
+      'Use one photo that already holds two moods, or any portrait, and let the seam do the comparison.',
+      'Retune `MODES` seam values if your subject sits left or right of center.',
+      'The machine half draws a Sobel overlay from `src`; no second image is required.',
+    ],
+    bestFor: 'Brand manifestos, human-plus-machine product stories, editorial split heroes',
+  },
+  'xray-scanner': {
+    props: ['src?: string', 'className?: string'],
+    ideas: [
+      'Pass an industrial or medical photograph. The blueprint band is a live Sobel of that same frame.',
+      'Steer the laser by moving across the stage; leaving the stage resumes the automatic sweep.',
+      'The luminance meter samples the edge column under the beam.',
+    ],
+    bestFor: 'Diagnostics, inspection tools, engineering case studies, security product heroes',
+  },
+  'cloud-command': {
+    props: ['src?: string', 'className?: string'],
+    ideas: [
+      'Place `REGIONS` on the bright nodes of your infrastructure photograph.',
+      'Clicking a region runs a short failover and spikes the throughput sparkline.',
+      'Rename the regions to match real points of presence before you ship the section.',
+    ],
+    bestFor: 'Cloud, CDN, and observability marketing pages, status storytelling, ops dashboards',
+  },
+  'longevity-matrix': {
+    props: ['src?: string', 'className?: string'],
+    ideas: [
+      'Keep the photo visible behind the rings; the strokes are transparent so the plate stays the subject.',
+      'Edit `MARKERS` and `PROTOCOLS` so the score reflects your real biomarker story.',
+      'Chronological age is the constant `41`; change it and the biological ring eases against it.',
+    ],
+    bestFor: 'Health and longevity products, clinic dashboards, wearable launch pages',
+  },
+  'ferrofluid-canvas': {
+    props: ['src?: string', 'className?: string'],
+    ideas: [
+      'Use a dark liquid photograph via `src`. The spikes bend that photo instead of covering it.',
+      'Click the stage or the polarity pill to flip attract and repel.',
+      'Raise `SPIKES` length for a denser field, or lower the pull cap for a heavier fluid.',
+    ],
+    bestFor: 'Creative coding heroes, materials brands, experimental campaign pages',
+  },
+  'blueprint-grid': {
+    props: ['src?: string', 'className?: string'],
+    ideas: [
+      'Pass an architectural sheet or model photo. The loupe magnifies that same image.',
+      'Toggle elevation, grid, dimensions, and wireframe independently.',
+      'Dimension readout maps the pointer to a 2400 by 1600 millimetre sheet; change the scale for your drawing.',
+    ],
+    bestFor: 'Architecture studios, CAD product marketing, planning and construction explainers',
+  },
+  'clause-inspector': {
+    props: ['src?: string', 'className?: string'],
+    ideas: [
+      'Replace `CLAUSES` with your own risky term and the rewrite you want counsel to accept.',
+      'Turning on AI Redline previews every rewrite and drops the meter; Accept and Reject still stick per clause.',
+      'Weights sum with a floor of 12, so a fully accepted document lands on Safe (12).',
+    ],
+    bestFor: 'Legal tech, policy review, contract AI, and editorial diff showcases',
+  },
+  'aurora-monolith': {
+    props: ['src?: string', 'className?: string'],
+    ideas: [
+      'Point `src` at a dusk or monolith photograph. The aurora and its reflection are painted over that frame.',
+      'The command bar toggles limb intensity, water reflection, and band width.',
+      'The call to action eases toward the pointer while the pointer is over the button.',
+    ],
+    bestFor: 'Luxury SaaS heroes, brand films, keynote openers, premium waitlists',
+  },
+  'celestial-horizon': {
+    props: ['src?: string', 'className?: string'],
+    ideas: [
+      'Use a horizon photograph via `src`. Eclipse, corona, and zenith restyle that same plate.',
+      'Pointer movement parallax-shifts the starfield layers without moving the planet limb.',
+      'Edit the serif headline in place; it sits in the dark sky so the flare stays readable.',
+    ],
+    bestFor: 'Aerospace, luxury travel, observatory, and cinematic campaign heroes',
+  },
 }
 
 export function tipsFor(effect: EffectDefinition): EffectTips {

@@ -64,6 +64,20 @@ const how: Record<string, string> = {
   'orbital-graph': 'Render an interactive radial hub-and-spoke constellation in SVG with glowing color-coded orbital nodes, animated dashed energy curves, category filter pills, drag-to-rearrange nodes, zoom/pan controls, and a side inspector panel showing the clicked node’s cards.',
   'gesture-particles': 'Render 1,400 glowing particles on a canvas with switchable formations (orb, vortex, nebula, wave). Connect the webcam via getUserMedia and run lightweight mirrored frame-differencing optical motion tracking on an offscreen canvas so hand swipes push currents, pinches pull a vortex, and big waves detonate a burst — with instant pointer fallback when the camera is off.',
   'villa-tour': 'Build a true first-person 3D walkable multi-room tour on HTML5 canvas with zero 3D libraries: project 3D perspective floor tiles, ceiling skylight, 4 walls, glowing nested doorway portals (north/east/south/west), and floating 3D corner artifact pedestals. Support WASD/Arrow walking with wall collision, drag-to-look 360°, click-a-doorway auto-walk transitions into nested deeper rooms (with breadcrumb trail), and a live radar minimap showing player position and sight cone.',
+  'neural-loom': 'Draw the photo, then a glowing amber lattice over it. Hovering or clicking a capability card routes travelling pulses along the edges toward that card.',
+  'sculpture-study': 'Frame the photo inside a perspective pedestal. Drag to orbit it, move the pointer to steer a specular highlight, and switch obsidian, titanium, and alabaster finishes.',
+  'material-foundry': 'Process the same photo into wireframe, clay, liquid chrome, and subsurface amber passes. A specular rim follows the pointer across the active pass.',
+  'bionic-telemetry': 'Show the photo with a slight 3D tilt toward the pointer. Anchor four hardware specs with animated leader lines that expand a drawer on hover or click.',
+  'organic-circuit': 'Lay emerald tendrils and gold circuit nodes over the photo. They grow toward the pointer and fire a travelling pulse on move or click.',
+  'dual-synthesis': 'Split the photo with a pointer-reactive curved seam. One side stays warm and the other carries a cool edge overlay. Mode pills lock the seam toward human, balanced, or machine.',
+  'xray-scanner': 'Sweep a vertical laser across the photo, and let the pointer steer it. Inside the band, draw a Sobel edge blueprint and a live luminance meter.',
+  'cloud-command': 'Place the photo under orbital packet arcs between regions. Clicking a region simulates failover and spikes a throughput sparkline.',
+  'longevity-matrix': 'Keep the photo visible behind concentric age rings. Toggling biomarker protocols eases the biological-age ring and the score.',
+  'ferrofluid-canvas': 'Bend the photo into liquid-chrome spikes that lean toward the pointer. A click flips the field between attract and repel.',
+  'blueprint-grid': 'Overlay live crosshairs, a drafting grid, dimension ticks, and a circular zoom loupe on the photo. Toggles show or hide elevation, grid, dimensions, and wireframe.',
+  'clause-inspector': 'Float a frosted document over the photo. Redline or accept clauses to strike risky terms, reveal rewrites, and drop a risk meter from high to safe.',
+  'aurora-monolith': 'Paint a pointer-steered aurora and its reflection over the photo, with a serif headline, a glass command bar, and a button that pulls toward the pointer.',
+  'celestial-horizon': 'Frame the photo with a parallax starfield and a solar flare. Phase buttons move the scene between eclipse, corona, and zenith.',
 }
 
 export function aiPrompt(effect: EffectDefinition): string {

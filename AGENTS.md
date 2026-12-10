@@ -1,6 +1,6 @@
 # Motion Studio — Agent Instructions (Codex, Antigravity, Cursor, Claude Code)
 
-This repository contains 55 standalone, zero-dependency React 18 + TypeScript interactive web effects created by Anwesh Rath (`https://www.anwe.sh`).
+This repository contains 72 standalone, zero-dependency React 18 + TypeScript interactive web effects created by Anwesh Rath (`https://www.anwe.sh`).
 
 ## Architecture (Single Source of Truth)
 - `src/effects/<id>/index.tsx` — Each effect is one modular folder exporting both its React component and its `EffectDefinition`.
@@ -14,7 +14,7 @@ This repository contains 55 standalone, zero-dependency React 18 + TypeScript in
 ## Commands
 - `npm run dev` — Run the interactive Motion Studio dashboard locally.
 - `npm run build` — Typecheck (`tsc --noEmit`) + production Vite bundle.
-- `node bin/motion-studio.mjs list` — List all 55 effects.
+- `node bin/motion-studio.mjs list` — List all 72 effects.
 - `node bin/motion-studio.mjs add <id>` — Generate a 100% standalone `.tsx` file.
 
 ## Adding a New Effect

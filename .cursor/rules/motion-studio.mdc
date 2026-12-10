@@ -1,5 +1,5 @@
 ---
-description: Use Motion Studio's 55 standalone zero-dependency React + TypeScript web effects via CLI or copy-paste.
+description: Use Motion Studio's 72 standalone zero-dependency React + TypeScript web effects via CLI or copy-paste.
 alwaysApply: false
 ---
 
@@ -11,7 +11,7 @@ When the user asks for an interactive web animation or effect (3D parallax, book
    ```bash
    npx github:anwesh-personal/motion-studio add <effect-id> --dir src/components/motion
    ```
-   Run `npx github:anwesh-personal/motion-studio list` to see all 55 effect IDs.
+   Run `npx github:anwesh-personal/motion-studio list` to see all 72 effect IDs.
 2. Add `'use client'` at the top if targeting Next.js App Router.
 3. Pass the user's real image via `src="/path/to/image.jpg"` and wrap the component in a container with an explicit height (e.g. `h-[560px]`).
 4. Adapt accent colors (`#e7ff6a`) and fonts to the project's existing design system.
