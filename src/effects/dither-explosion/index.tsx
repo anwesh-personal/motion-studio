@@ -1,0 +1,140 @@
+import { useEffect, useRef } from 'react'
+import type { EffectDefinition } from '../../types'
+import { paintRidge } from '../../lib/artwork'
+import { useLoadedImage } from '../../lib/image'
+import { EffectHint, PictureStatus, ScrollScene, useElementSize } from '../../lib/scroll'
+
+const bayer = [
+  [0, 8, 2, 10],
+  [12, 4, 14, 6],
+  [3, 11, 1, 9],
+  [15, 7, 13, 5],
+]
+
+type Dot = { x: number; y: number; r: number; g: number; b: number }
+
+function DitherFrame({
+  progress,
+  src,
+  paint,
+}: {
+  progress: number
+  src?: string
+  paint?: (ctx: CanvasRenderingContext2D, w: number, h: number) => void
+}) {
+  const hostRef = useRef<HTMLDivElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const dots = useRef<Dot[]>([])
+  const size = useElementSize(hostRef)
+  const loaded = useLoadedImage(src)
+  const sampleW = 280
+  const sampleH = 160
+
+  useEffect(() => {
+    if (src && loaded.status !== 'ready') return
+    const sample = document.createElement('canvas')
+    sample.width = sampleW
+    sample.height = sampleH
+    const ctx = sample.getContext('2d', { willReadFrequently: true })
+    if (!ctx) return
+    try {
+      if (loaded.image) ctx.drawImage(loaded.image, 0, 0, sampleW, sampleH)
+      else (paint ?? ((context, w, h) => paintRidge(context, w, h, 2, 'color')))(ctx, sampleW, sampleH)
+      const data = ctx.getImageData(0, 0, sampleW, sampleH).data
+      const next: Dot[] = []
+      for (let y = 0; y < sampleH; y += 2) {
+        for (let x = 0; x < sampleW; x += 2) {
+          const i = (y * sampleW + x) * 4
+          const r = data[i]
+          const g = data[i + 1]
+          const b = data[i + 2]
+          const lum = (r * 0.299 + g * 0.587 + b * 0.114) / 255
+          const threshold = (bayer[y % 4][x % 4] + 0.5) / 16
+          if (lum > threshold) next.push({ x, y, r, g, b })
+        }
+      }
+      dots.current = next
+    } catch {
+      dots.current = []
+    }
+  }, [loaded.image, loaded.status, paint, src])
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas || size.width < 2 || size.height < 2) return
+    const dpr = Math.min(window.devicePixelRatio || 1, 2)
+    const w = Math.round(size.width * dpr)
+    const h = Math.round(size.height * dpr)
+    canvas.width = w
+    canvas.height = h
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+    ctx.fillStyle = '#070706'
+    ctx.fillRect(0, 0, w, h)
+    const scaleX = w / sampleW
+    const scaleY = h / sampleH
+    const cx = w / 2
+    const cy = h / 2
+    ctx.lineCap = 'round'
+    for (const dot of dots.current) {
+      const x = dot.x * scaleX
+      const y = dot.y * scaleY
+      const angle = Math.atan2(y - cy, x - cx)
+      const dist = Math.hypot(x - cx, y - cy) / Math.max(cx, cy)
+      const travel = progress ** 1.1 * (18 + dist * Math.max(w, h) * 0.28)
+      const x2 = x + Math.cos(angle) * travel
+      const y2 = y + Math.sin(angle) * travel * 0.72
+      ctx.strokeStyle = `rgba(${dot.r}, ${dot.g}, ${dot.b}, 0.9)`
+      ctx.lineWidth = Math.max(1, dpr)
+      ctx.beginPath()
+      ctx.moveTo(x, y)
+      ctx.lineTo(x2, y2)
+      ctx.stroke()
+      ctx.fillStyle = `rgb(${dot.r}, ${dot.g}, ${dot.b})`
+      ctx.fillRect(x2 - dpr, y2 - dpr, dpr * 2.2, dpr * 2.2)
+    }
+  }, [progress, size.height, size.width])
+
+  return (
+    <div ref={hostRef} style={{ position: 'relative', width: '100%', height: '100%', background: '#070706' }}>
+      <canvas ref={canvasRef} aria-label="Dither explosion" style={{ width: '100%', height: '100%', display: 'block' }} />
+      {src && loaded.status !== 'ready' ? <PictureStatus status={loaded.status === 'failed' ? 'failed' : 'loading'} /> : null}
+      <EffectHint style={{ opacity: progress < 0.06 ? 1 : 0 }}>Scroll</EffectHint>
+    </div>
+  )
+}
+
+/** Scroll, and a dithered picture bursts into streaks of light. */
+export function DitherExplosion({
+  src,
+  paint,
+  progress,
+  className,
+}: {
+  src?: string
+  paint?: (ctx: CanvasRenderingContext2D, w: number, h: number) => void
+  progress?: number
+  className?: string
+}) {
+  if (typeof progress === 'number') {
+    return (
+      <div className={className} style={{ height: '100%', minHeight: 480 }}>
+        <DitherFrame progress={progress} src={src} paint={paint} />
+      </div>
+    )
+  }
+  return (
+    <ScrollScene className={className}>
+      {(value) => <DitherFrame progress={value} src={src} paint={paint} />}
+    </ScrollScene>
+  )
+}
+
+export const ditherExplosion: EffectDefinition = {
+  id: 'dither-explosion',
+  name: 'Dither explosion',
+  summary: 'Scroll, and the dithered picture bursts into streaks of light.',
+  drivers: ['scroll'],
+  componentName: 'DitherExplosion',
+  Component: DitherExplosion,
+}
