@@ -1,6 +1,6 @@
 # Motion Studio
 
-**57 standalone, zero-dependency interactive React + TypeScript web effects** — built by [Anwesh Rath](https://www.anwe.sh).
+**58 standalone, zero-dependency interactive React + TypeScript web effects** — built by [Anwesh Rath](https://www.anwe.sh).
 
 Copy a self-contained `.tsx` file, install any component via the `npx` CLI (shadcn-style), import directly from GitHub, or hand the standalone prompt / skill to **Cursor, Codex, Antigravity, or Claude Code**.
 
@@ -8,7 +8,7 @@ Copy a self-contained `.tsx` file, install any component via the `npx` CLI (shad
 ![React 18+](https://img.shields.io/badge/React-18%2B-61dafb?style=flat-square)
 ![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178c6?style=flat-square)
 ![Zero Runtime Deps](https://img.shields.io/badge/Runtime%20Deps-0-22c55e?style=flat-square)
-![57 Effects](https://img.shields.io/badge/Effects-57-f5f2eb?style=flat-square)
+![58 Effects](https://img.shields.io/badge/Effects-58-f5f2eb?style=flat-square)
 
 ---
 
@@ -104,11 +104,11 @@ import { Shatter, BookFlip, ParticlePortrait, SkyTear } from 'motion-studio'
 
 ---
 
-## All 57 Effects
+## All 58 Effects
 
 | Category | Effects (`id`) |
 | --- | --- |
-| **3D, Spatial & Graphs (16)** | `orbital-graph` ★ · `exploded-view` ★ · `depth-parallax` ★ · `book-flip` ★ · `walk-through-zoom` ★ · `shatter` ★ · `spiral-gallery` ★ · `cube-transition` · `bend` · `page-curl` · `screen-zoom` · `record-wall` · `video-ribbon` · `grid-collage` · `rift-transition` · `blinds-transition` |
+| **3D, Spatial & Graphs (17)** | `villa-tour` ★ · `orbital-graph` ★ · `exploded-view` ★ · `depth-parallax` ★ · `book-flip` ★ · `walk-through-zoom` ★ · `shatter` ★ · `spiral-gallery` ★ · `cube-transition` · `bend` · `page-curl` · `screen-zoom` · `record-wall` · `video-ribbon` · `grid-collage` · `rift-transition` · `blinds-transition` |
 | **Canvas, Camera & Particles (18)** | `gesture-particles` ★ · `particle-portrait` ★ · `before-after-hero` ★ · `sky-tear` ★ · `askew-reveal` ★ · `god-rays` ★ · `kaleidoscope` ★ · `galaxy-hover` ★ · `halftone-hover` ★ · `dither-explosion` ★ · `liquid-distortion` ★ · `liquid-drag` ★ · `heat-map` · `dot-matrix-reveal` · `prism` · `pixelate` · `warped-grid` · `ascii-animation` |
 | **Kinetic Type & Editorial (11)** | `text-mask` ★ · `background-text` · `text-scramble` · `wave-text` · `variable-font` · `text-on-path` · `brush-stroke` · `line-boil` · `grainy-gradient` · `article-morph` · `floral-scramble` |
 | **Transitions & Playful Motion (12)** | `venom-button` ★ · `image-accordion` · `push-transition` · `split-screen` · `eyes-follow` · `pixel-animals` · `season-swap` · `motion-path` · `repeater` · `stop-motion` · `wiggle` · `ping-pong` |

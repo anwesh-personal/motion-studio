@@ -63,6 +63,7 @@ const how: Record<string, string> = {
   'god-rays': 'Rotate soft light shafts from one point over a dark scene and a simple foreground shape.',
   'orbital-graph': 'Render an interactive radial hub-and-spoke constellation in SVG with glowing color-coded orbital nodes, animated dashed energy curves, category filter pills, drag-to-rearrange nodes, zoom/pan controls, and a side inspector panel showing the clicked node’s cards.',
   'gesture-particles': 'Render 1,400 glowing particles on a canvas with switchable formations (orb, vortex, nebula, wave). Connect the webcam via getUserMedia and run lightweight mirrored frame-differencing optical motion tracking on an offscreen canvas so hand swipes push currents, pinches pull a vortex, and big waves detonate a burst — with instant pointer fallback when the camera is off.',
+  'villa-tour': 'Build a spatial room-by-room walkthrough with a drag-to-pan + pointer-parallax panoramic camera, dolly-zoom room transitions, floating pulsing doorway portals and feature inspection beacons, a clickable architectural floorplan minimap, and a time-of-day mood switcher (Golden Hour, Twilight, Midnight).',
 }
 
 export function aiPrompt(effect: EffectDefinition): string {

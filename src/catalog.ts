@@ -51,6 +51,7 @@ import { textScramble } from './effects/text-scramble'
 import { variableFont } from './effects/variable-font'
 import { venomButton } from './effects/venom-button'
 import { videoRibbon } from './effects/video-ribbon'
+import { villaTour } from './effects/villa-tour'
 import { walkThroughZoom } from './effects/walk-through-zoom'
 import { warpedGrid } from './effects/warped-grid'
 import { waveText } from './effects/wave-text'
@@ -119,6 +120,7 @@ const catalog: readonly EffectDefinition[] = [
   godRays,
   orbitalGraph,
   gestureParticles,
+  villaTour,
 ]
 
 const premium = new Set([
@@ -143,6 +145,7 @@ const premium = new Set([
   'god-rays',
   'orbital-graph',
   'gesture-particles',
+  'villa-tour',
 ])
 
 export const effects: readonly EffectDefinition[] = catalog.map((effect) =>

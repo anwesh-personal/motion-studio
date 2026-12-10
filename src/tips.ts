@@ -160,6 +160,15 @@ const custom: Record<string, EffectTips> = {
     ],
     bestFor: 'Interactive hero playgrounds, creative agency landing pages, keynote demos & kiosks',
   },
+  'villa-tour': {
+    props: ['src?: string', 'rooms?: VillaRoom[]', 'className?: string'],
+    ideas: [
+      'Use it for SaaS product tours: turn the 4 rooms into your 4 product pillars (e.g. Onboarding Courtyard → Core Engine Pavilion → Analytics Terrace → Security Vault) with clickable feature pins.',
+      'Pass distinct room photographs via `rooms[i].src` so real-estate or hospitality listings let visitors walk room-by-room across an entire estate.',
+      'Add a "Book private tour" or "Start free trial" CTA button inside the floating feature card.',
+    ],
+    bestFor: 'Luxury real estate, hospitality & resorts, spatial SaaS product walkthroughs, interactive agency showrooms',
+  },
 }
 
 export function tipsFor(effect: EffectDefinition): EffectTips {

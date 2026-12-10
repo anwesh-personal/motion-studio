@@ -7,7 +7,7 @@ import { tipsFor } from '../tips'
 import './studio.css'
 
 const drivers: EffectDriver[] = ['pointer', 'time', 'scroll', 'hover', 'drag']
-const spotlightIds = ['orbital-graph', 'gesture-particles', 'book-flip', 'sky-tear', 'particle-portrait', 'walk-through-zoom']
+const spotlightIds = ['villa-tour', 'orbital-graph', 'gesture-particles', 'book-flip', 'sky-tear', 'particle-portrait']
 
 const installOptions = [
   {

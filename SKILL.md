@@ -25,9 +25,9 @@ npx github:anwesh-personal/motion-studio add shatter --dir components/motion
 npx github:anwesh-personal/motion-studio add --all
 ```
 
-## Available Effects (57)
+## Available Effects (58)
 
-- **3D, Spatial & Graphs:** `orbital-graph`, `exploded-view`, `depth-parallax`, `book-flip`, `cube-transition`, `bend`, `page-curl`, `walk-through-zoom`, `screen-zoom`, `record-wall`, `video-ribbon`, `grid-collage`, `shatter`, `rift-transition`, `blinds-transition`, `spiral-gallery`
+- **3D, Spatial & Graphs:** `villa-tour`, `orbital-graph`, `exploded-view`, `depth-parallax`, `book-flip`, `cube-transition`, `bend`, `page-curl`, `walk-through-zoom`, `screen-zoom`, `record-wall`, `video-ribbon`, `grid-collage`, `shatter`, `rift-transition`, `blinds-transition`, `spiral-gallery`
 - **Canvas, Camera & Particles:** `gesture-particles`, `particle-portrait`, `before-after-hero`, `sky-tear`, `askew-reveal`, `god-rays`, `kaleidoscope`, `galaxy-hover`, `heat-map`, `halftone-hover`, `dither-explosion`, `dot-matrix-reveal`, `liquid-distortion`, `liquid-drag`, `prism`, `pixelate`, `warped-grid`, `ascii-animation`
 - **Kinetic Type & Editorial:** `text-mask`, `background-text`, `text-scramble`, `wave-text`, `variable-font`, `text-on-path`, `brush-stroke`, `line-boil`, `grainy-gradient`, `article-morph`, `floral-scramble`
 - **Transitions & Playful Motion:** `venom-button`, `image-accordion`, `push-transition`, `split-screen`, `eyes-follow`, `pixel-animals`, `season-swap`, `motion-path`, `repeater`, `stop-motion`, `wiggle`, `ping-pong`

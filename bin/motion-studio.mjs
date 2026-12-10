@@ -57,7 +57,7 @@ function parseArgs(argv) {
 
 function printHelp() {
   console.log(`
-Motion Studio CLI — 57 standalone React + TypeScript web effects (zero runtime deps)
+Motion Studio CLI — 58 standalone React + TypeScript web effects (zero runtime deps)
 
 Usage:
   npx github:anwesh-personal/motion-studio list
