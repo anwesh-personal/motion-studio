@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type MouseEvent } from 'react'
 import type { EffectDefinition } from '../../types'
 import { drawCover, useLoadedImage } from '../../lib/image'
 import { effectArt } from '../../lib/photos'
@@ -100,7 +100,7 @@ export function Shatter({ src = effectArt('shatter'), className }: { src?: strin
     }
   })
 
-  function handleClick(event: React.MouseEvent<HTMLDivElement>) {
+  function handleClick(event: MouseEvent<HTMLDivElement>) {
     if (shardsRef.current && !reassembling.current) {
       reassembling.current = true
       return

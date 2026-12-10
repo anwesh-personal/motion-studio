@@ -2,9 +2,41 @@ import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { driverLabel, effects, type EffectDriver } from 'motion-studio'
 import { aiPrompt } from '../prompts'
 import { imageFor } from '../lib/photos'
+import { cliCommand, standaloneCode, usageSnippet } from '../standalone'
+import { tipsFor } from '../tips'
 import './studio.css'
 
-const drivers: EffectDriver[] = ['scroll', 'pointer', 'drag', 'hover', 'time']
+const drivers: EffectDriver[] = ['pointer', 'time', 'scroll', 'hover', 'drag']
+const spotlightIds = ['book-flip', 'sky-tear', 'particle-portrait', 'walk-through-zoom', 'before-after-hero', 'shatter']
+
+const installOptions = [
+  {
+    id: 'cli',
+    label: 'CLI (npx)',
+    note: 'Pull any standalone .tsx straight into your repo (shadcn-style, zero runtime deps).',
+    cmd: 'npx github:anwesh-personal/motion-studio add book-flip sky-tear',
+  },
+  {
+    id: 'agents',
+    label: 'Cursor / Codex / AG',
+    note: 'Install the Motion Studio skill & rules for Cursor, Codex, Antigravity & Claude Code.',
+    cmd: 'npx github:anwesh-personal/motion-studio init-agent --target all',
+  },
+  {
+    id: 'npm',
+    label: 'npm install',
+    note: 'Import any of the 55 React components directly as a package.',
+    cmd: 'npm install github:anwesh-personal/motion-studio',
+  },
+  {
+    id: 'clone',
+    label: 'Run Studio locally',
+    note: 'Clone and run this interactive 55-effect studio on localhost.',
+    cmd: 'git clone https://github.com/anwesh-personal/motion-studio.git && cd motion-studio && npm i && npm run dev',
+  },
+] as const
+
+type WorkbenchTab = 'code' | 'cli' | 'prompt' | 'tips'
 
 function CopyButton({ text, idle, done, quiet = false }: { text: string; idle: string; done: string; quiet?: boolean }) {
   const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle')
@@ -28,6 +60,18 @@ function CopyButton({ text, idle, done, quiet = false }: { text: string; idle: s
   )
 }
 
+function downloadFile(filename: string, contents: string) {
+  const blob = new Blob([contents], { type: 'text/plain;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  URL.revokeObjectURL(url)
+}
+
 export function Studio() {
   const [query, setQuery] = useState('')
   const [driver, setDriver] = useState<EffectDriver | 'all' | 'premium'>('all')
@@ -36,7 +80,8 @@ export function Studio() {
   const [rail, setRail] = useState(() => (typeof window !== 'undefined' ? window.innerWidth >= 960 : true))
   const [reduced, setReduced] = useState(false)
   const [stageKey, setStageKey] = useState(0)
-  const [showPrompt, setShowPrompt] = useState(false)
+  const [installTab, setInstallTab] = useState<(typeof installOptions)[number]['id']>('cli')
+  const [workTab, setWorkTab] = useState<WorkbenchTab>('code')
   const dialogRef = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
@@ -45,6 +90,16 @@ export function Studio() {
     apply()
     media.addEventListener('change', apply)
     return () => media.removeEventListener('change', apply)
+  }, [])
+
+  const stats = useMemo(() => {
+    const premiumCount = effects.filter((e) => e.premium).length
+    const byDriver = drivers.map((d) => ({
+      driver: d,
+      count: effects.filter((e) => e.drivers.includes(d)).length,
+    }))
+    const maxDriver = Math.max(1, ...byDriver.map((item) => item.count))
+    return { total: effects.length, premiumCount, byDriver, maxDriver }
   }, [])
 
   const visible = useMemo(() => {
@@ -61,11 +116,16 @@ export function Studio() {
   const open = effects[openIndex] ?? effects[0]
   const View = open?.Component
   const prompt = open ? aiPrompt(open) : ''
+  const code = useMemo(() => (open ? standaloneCode(open) : ''), [open])
+  const usage = useMemo(() => (open ? usageSnippet(open) : ''), [open])
+  const tips = useMemo(() => (open ? tipsFor(open) : null), [open])
+  const activeInstall = installOptions.find((o) => o.id === installTab) ?? installOptions[0]
 
-  function choose(id: string) {
+  function choose(id: string, tab?: WorkbenchTab) {
     setOpenId(id)
     setCards(false)
     setStageKey((k) => k + 1)
+    if (tab) setWorkTab(tab)
     if (window.innerWidth < 960) setRail(false)
   }
 
@@ -131,12 +191,12 @@ export function Studio() {
           </div>
           <div className="title-block">
             <h1>Motion Studio</h1>
-            <p>{effects.length} interactive web effects · Copy standalone IDE prompts</p>
+            <p>{effects.length} standalone React effects · Code · CLI · AI Prompts</p>
           </div>
           <div className="top-actions">
             <div className="seg" role="group" aria-label="View mode">
               <button type="button" aria-pressed={cards} onClick={() => setCards(true)}>
-                Cards
+                Dashboard
               </button>
               <button type="button" aria-pressed={!cards} onClick={() => setCards(false)}>
                 Stage
@@ -150,6 +210,93 @@ export function Studio() {
 
         {cards ? (
           <div className="board">
+            {/* Dashboard Bento Overview */}
+            <section className="dash" aria-label="Studio dashboard">
+              <div className="dash-card dash-kpis">
+                <div className="dash-eyebrow">Catalog Telemetry</div>
+                <div className="kpi-grid">
+                  <div>
+                    <strong>{stats.total}</strong>
+                    <span>Effects</span>
+                  </div>
+                  <div>
+                    <strong>{stats.premiumCount}</strong>
+                    <span>Premium</span>
+                  </div>
+                  <div>
+                    <strong>0</strong>
+                    <span>Runtime Deps</span>
+                  </div>
+                  <div>
+                    <strong>MIT</strong>
+                    <span>Open Source</span>
+                  </div>
+                </div>
+                <div className="spotlight">
+                  <span>Spotlight</span>
+                  <div className="spot-pills">
+                    {spotlightIds.map((id) => {
+                      const item = effects.find((e) => e.id === id)
+                      if (!item) return null
+                      return (
+                        <button key={id} type="button" onClick={() => choose(id, 'code')}>
+                          {item.name} →
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              <div className="dash-card dash-install">
+                <div className="dash-head">
+                  <div className="dash-eyebrow">Install Anywhere · Manual or AI</div>
+                  <div className="mini-tabs" role="tablist">
+                    {installOptions.map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={installTab === opt.id}
+                        onClick={() => setInstallTab(opt.id)}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <p className="dash-note">{activeInstall.note}</p>
+                <div className="cmd-row">
+                  <code>{activeInstall.cmd}</code>
+                  <CopyButton text={activeInstall.cmd} idle="Copy" done="Copied!" />
+                </div>
+              </div>
+
+              <div className="dash-card dash-bars">
+                <div className="dash-eyebrow">Interaction Mix · Click to Filter</div>
+                <div className="bar-list">
+                  {stats.byDriver.map(({ driver: d, count }) => {
+                    const active = driver === d
+                    return (
+                      <button
+                        key={d}
+                        type="button"
+                        className={active ? 'bar-row active' : 'bar-row'}
+                        onClick={() => setDriver(active ? 'all' : d)}
+                      >
+                        <span className="bar-name">{driverLabel[d]}</span>
+                        <span className="bar-track">
+                          <span className="bar-fill" style={{ width: `${Math.round((count / stats.maxDriver) * 100)}%` }} />
+                        </span>
+                        <span className="bar-val">{count}</span>
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            </section>
+
+            {/* Filter Bar */}
             <div className="filters">
               <label className="search">
                 <span>Search</span>
@@ -164,7 +311,7 @@ export function Studio() {
                   All ({effects.length})
                 </button>
                 <button type="button" className="chip-pro" aria-pressed={driver === 'premium'} onClick={() => setDriver('premium')}>
-                  Premium
+                  Premium ({stats.premiumCount})
                 </button>
                 {drivers.map((item) => (
                   <button key={item} type="button" aria-pressed={driver === item} onClick={() => setDriver(item)}>
@@ -173,7 +320,9 @@ export function Studio() {
                 ))}
               </div>
             </div>
+
             {visible.length === 0 ? <p className="empty">No effects match that filter.</p> : null}
+
             <div className="grid">
               {visible.map((effect) => {
                 const index = effects.findIndex((item) => item.id === effect.id)
@@ -194,7 +343,12 @@ export function Studio() {
                     </button>
                     <div className="card-foot">
                       <span>{effect.drivers.map((item) => driverLabel[item]).join(' · ')}</span>
-                      <CopyButton text={aiPrompt(effect)} idle="Prompt for AI" done="Copied" quiet />
+                      <div className="card-actions">
+                        <button type="button" className="ghost small" onClick={() => choose(effect.id, 'code')}>
+                          Code
+                        </button>
+                        <CopyButton text={aiPrompt(effect)} idle="Prompt" done="Copied" quiet />
+                      </div>
                     </div>
                   </article>
                 )
@@ -203,47 +357,167 @@ export function Studio() {
             {reduced ? <p className="empty">Reduced motion is active. Idle loops stay calm.</p> : null}
           </div>
         ) : open && View ? (
-          <div className="stage-wrap">
-            <div className="stage-bar">
-              <div className="stage-title">
-                <span className="num">{String(openIndex + 1).padStart(2, '0')} / {effects.length}</span>
-                <div>
-                  <h2>
-                    {open.name}
-                    {open.premium ? <i className="premium">Premium</i> : null}
-                  </h2>
-                  <p>{open.summary}</p>
+          <div className="stage-shell">
+            <div className="stage-wrap">
+              <div className="stage-bar">
+                <div className="stage-title">
+                  <span className="num">{String(openIndex + 1).padStart(2, '0')} / {effects.length}</span>
+                  <div>
+                    <h2>
+                      {open.name}
+                      {open.premium ? <i className="premium">Premium</i> : null}
+                    </h2>
+                    <p>{open.summary}</p>
+                  </div>
+                </div>
+                <div className="stage-controls">
+                  <button type="button" className="ghost" onClick={() => step(-1)} title="Previous effect (Left arrow)">
+                    ← Prev
+                  </button>
+                  <button type="button" className="ghost" onClick={() => step(1)} title="Next effect (Right arrow)">
+                    Next →
+                  </button>
+                  <button type="button" className="ghost" onClick={() => setStageKey((k) => k + 1)}>
+                    Replay
+                  </button>
+                  <CopyButton text={code} idle="Copy .tsx" done="Copied!" />
                 </div>
               </div>
-              <div className="stage-controls">
-                <button type="button" className="ghost" onClick={() => step(-1)} title="Previous effect (Left arrow)">
-                  ← Prev
-                </button>
-                <button type="button" className="ghost" onClick={() => step(1)} title="Next effect (Right arrow)">
-                  Next →
-                </button>
-                <button type="button" className="ghost" onClick={() => setStageKey((k) => k + 1)}>
-                  Replay
-                </button>
-                <button type="button" className="ghost" aria-pressed={showPrompt} onClick={() => setShowPrompt((v) => !v)}>
-                  {showPrompt ? 'Hide prompt' : 'View prompt'}
-                </button>
-                <CopyButton text={prompt} idle="Copy AI prompt" done="Copied!" />
+              <div className="stage">
+                <View key={`${open.id}-${stageKey}`} />
               </div>
             </div>
-            <div className="stage">
-              <View key={`${open.id}-${stageKey}`} />
-            </div>
-            {showPrompt ? <pre className="prompt">{prompt}</pre> : null}
+
+            {/* 4-Tab Developer & AI Workbench */}
+            <section className="workbench" aria-label="Use and customize this effect">
+              <div className="wb-bar">
+                <div className="mini-tabs" role="tablist">
+                  <button type="button" role="tab" aria-selected={workTab === 'code'} onClick={() => setWorkTab('code')}>
+                    Standalone Code (.tsx)
+                  </button>
+                  <button type="button" role="tab" aria-selected={workTab === 'cli'} onClick={() => setWorkTab('cli')}>
+                    CLI &amp; Agents
+                  </button>
+                  <button type="button" role="tab" aria-selected={workTab === 'prompt'} onClick={() => setWorkTab('prompt')}>
+                    Prompt for AI
+                  </button>
+                  <button type="button" role="tab" aria-selected={workTab === 'tips'} onClick={() => setWorkTab('tips')}>
+                    Customize &amp; Tips
+                  </button>
+                </div>
+
+                <div className="wb-actions">
+                  {workTab === 'code' ? (
+                    <>
+                      <button
+                        type="button"
+                        className="ghost small"
+                        onClick={() => downloadFile(`${open.componentName}.tsx`, code)}
+                      >
+                        Download {open.componentName}.tsx
+                      </button>
+                      <CopyButton text={code} idle="Copy full .tsx" done="Copied!" />
+                    </>
+                  ) : workTab === 'cli' ? (
+                    <CopyButton text={cliCommand(open)} idle="Copy CLI command" done="Copied!" />
+                  ) : workTab === 'prompt' ? (
+                    <CopyButton text={prompt} idle="Copy AI prompt" done="Copied!" />
+                  ) : null}
+                </div>
+              </div>
+
+              {workTab === 'code' ? (
+                <div className="wb-body">
+                  <div className="wb-split">
+                    <div className="wb-block">
+                      <div className="wb-label">
+                        <span>1. Quick Usage</span>
+                        <CopyButton text={usage} idle="Copy usage" done="Copied" quiet />
+                      </div>
+                      <pre className="code-box compact">{usage}</pre>
+                    </div>
+                    <div className="wb-block">
+                      <div className="wb-label">
+                        <span>2. Or pull via CLI (zero deps)</span>
+                        <CopyButton text={cliCommand(open)} idle="Copy CLI" done="Copied" quiet />
+                      </div>
+                      <pre className="code-box compact">{`${cliCommand(open)}\n# Writes src/components/motion/${open.componentName}.tsx`}</pre>
+                    </div>
+                  </div>
+                  <div className="wb-block">
+                    <div className="wb-label">
+                      <span>{open.componentName}.tsx — 100% standalone, zero internal imports</span>
+                      <span className="muted-tag">{code.split('\n').length} lines</span>
+                    </div>
+                    <pre className="code-box">{code}</pre>
+                  </div>
+                </div>
+              ) : workTab === 'cli' ? (
+                <div className="wb-body">
+                  <div className="wb-split">
+                    <div className="wb-block">
+                      <div className="wb-label">
+                        <span>CLI — Add this component</span>
+                        <CopyButton text={cliCommand(open)} idle="Copy" done="Copied" quiet />
+                      </div>
+                      <pre className="code-box compact">{`${cliCommand(open)}\n\n# Custom folder (Next.js / Remix / Vite):\n${cliCommand(open)} --dir components/motion`}</pre>
+                    </div>
+                    <div className="wb-block">
+                      <div className="wb-label">
+                        <span>Cursor · Codex · Antigravity · Claude Code</span>
+                        <CopyButton text="npx github:anwesh-personal/motion-studio init-agent --target all" idle="Copy" done="Copied" quiet />
+                      </div>
+                      <pre className="code-box compact">{`# Teach your AI IDE all 55 effects + rules:\nnpx github:anwesh-personal/motion-studio init-agent --target all\n\n# Then ask your agent:\n"Add ${open.name} to my hero section using /hero.jpg"`}</pre>
+                    </div>
+                  </div>
+                  <div className="wb-block">
+                    <div className="wb-label">
+                      <span>Direct npm install from GitHub</span>
+                      <CopyButton text="npm install github:anwesh-personal/motion-studio" idle="Copy" done="Copied" quiet />
+                    </div>
+                    <pre className="code-box compact">{`npm install github:anwesh-personal/motion-studio\n\nimport { ${open.componentName} } from 'motion-studio'`}</pre>
+                  </div>
+                </div>
+              ) : workTab === 'prompt' ? (
+                <div className="wb-body">
+                  <p className="dash-note">
+                    Paste this into Cursor, Codex, Antigravity, Claude Code, v0, or ChatGPT. It builds the effect from scratch with zero dependency on Motion Studio.
+                  </p>
+                  <pre className="code-box">{prompt}</pre>
+                </div>
+              ) : tips ? (
+                <div className="wb-body tips-grid">
+                  <div className="wb-block">
+                    <div className="wb-label"><span>Props</span></div>
+                    <div className="prop-list">
+                      {tips.props.map((p) => (
+                        <code key={p} className="prop-pill">{p}</code>
+                      ))}
+                    </div>
+                    <div className="wb-label" style={{ marginTop: 16 }}><span>Best used for</span></div>
+                    <p className="dash-note" style={{ margin: 0 }}>{tips.bestFor}</p>
+                  </div>
+                  <div className="wb-block">
+                    <div className="wb-label"><span>Customization ideas &amp; pro tips</span></div>
+                    <ul className="tip-list">
+                      {tips.ideas.map((idea, idx) => (
+                        <li key={idx}>{idea}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              ) : null}
+            </section>
           </div>
         ) : null}
 
         <footer className="foot">
           <div>
             <strong>Anwesh Rath</strong>
-            <span>Motion Studio · Modular web-effect library</span>
+            <span>Motion Studio · 55 zero-dependency interactive web effects</span>
           </div>
           <nav aria-label="Anwesh Rath links">
+            <a href="https://github.com/anwesh-personal/motion-studio" target="_blank" rel="noreferrer">★ Star Repo</a>
             <a href="https://www.anwe.sh" target="_blank" rel="noreferrer">anwe.sh</a>
             <a href="https://github.com/anweshrath" target="_blank" rel="noreferrer">GitHub</a>
             <a href="https://www.linkedin.com/in/anweshrath" target="_blank" rel="noreferrer">LinkedIn</a>
@@ -255,13 +529,11 @@ export function Studio() {
 
       <dialog ref={dialogRef} aria-labelledby="add-title">
         <h2 id="add-title">Add an effect</h2>
-        <p>One folder, one registration line in the catalog, one prompt sentence. Both the sidebar index and the card gallery pick it up automatically.</p>
-        <pre className="prompt">{`1. Create src/effects/<id>/index.tsx
+        <p>One folder, one registration line in the catalog, one prompt sentence. The sidebar index, dashboard, cards, standalone bundler, and CLI all pick it up automatically.</p>
+        <pre className="code-box compact">{`1. Create src/effects/<id>/index.tsx
 2. Register it in src/catalog.ts
-3. Add its mechanism line in src/prompts.ts
-4. Place its matching art at public/art/<id>.jpg
-
-Every prompt must stand alone and never depend on Motion Studio.`}</pre>
+3. Add its mechanism line in src/prompts.ts (and tips in src/tips.ts)
+4. Place its matching art at public/art/<id>.jpg`}</pre>
         <div className="dialog-actions">
           <button type="button" className="solid" onClick={() => dialogRef.current?.close()}>Close</button>
         </div>

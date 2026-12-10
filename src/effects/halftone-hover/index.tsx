@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type MouseEvent } from 'react'
 import type { EffectDefinition } from '../../types'
 import { drawCover, useLoadedImage } from '../../lib/image'
 import { effectArt } from '../../lib/photos'
@@ -87,7 +87,7 @@ export function HalftoneHover({ src = effectArt('halftone-hover'), className }: 
     }
   })
 
-  function shockwave(event: React.MouseEvent<HTMLDivElement>) {
+  function shockwave(event: MouseEvent<HTMLDivElement>) {
     const rect = event.currentTarget.getBoundingClientRect()
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
     const w = rect.width * dpr

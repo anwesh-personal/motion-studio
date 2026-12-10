@@ -1,76 +1,149 @@
 # Motion Studio
 
-A catalog of named web effects, kept by [Anwesh Rath](https://www.anwe.sh).
+**55 standalone, zero-dependency interactive React + TypeScript web effects** — built by [Anwesh Rath](https://www.anwe.sh).
 
-Each effect is one React component. The studio is the place you try it, then copy a prompt into whatever IDE you are using.
+Copy a self-contained `.tsx` file, install any component via the `npx` CLI (shadcn-style), import directly from GitHub, or hand the standalone prompt / skill to **Cursor, Codex, Antigravity, or Claude Code**.
 
-## Try one
+![License: MIT](https://img.shields.io/badge/License-MIT-e7ff6a?style=flat-square)
+![React 18+](https://img.shields.io/badge/React-18%2B-61dafb?style=flat-square)
+![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178c6?style=flat-square)
+![Zero Runtime Deps](https://img.shields.io/badge/Runtime%20Deps-0-22c55e?style=flat-square)
+![55 Effects](https://img.shields.io/badge/Effects-55-f5f2eb?style=flat-square)
+
+---
+
+## 4 Ways to Use Motion Studio
+
+### 1. CLI (`npx` — Fastest, Shadcn-style, Zero Runtime Deps)
+
+Pull any effect straight into your project as a **100% standalone `.tsx` file** with only the exact helpers it needs inlined:
 
 ```bash
+# Browse all 55 effect IDs
+npx github:anwesh-personal/motion-studio list
+
+# Add one or more standalone components into src/components/motion/
+npx github:anwesh-personal/motion-studio add book-flip sky-tear particle-portrait
+
+# Specify a custom folder (Next.js App Router, Remix, Astro, Vite...)
+npx github:anwesh-personal/motion-studio add shatter --dir components/motion
+
+# Pull all 55 standalone components at once
+npx github:anwesh-personal/motion-studio add --all
+```
+
+Then drop it straight into JSX:
+
+```tsx
+import { BookFlip } from './components/motion/BookFlip'
+
+export default function Hero() {
+  return (
+    <div style={{ height: 560 }}>
+      <BookFlip src="/my-cover.jpg" />
+    </div>
+  )
+}
+```
+
+> **Next.js App Router tip:** Add `'use client'` at line 1 of any generated `.tsx` file when importing it into a Server Component.
+
+---
+
+### 2. Interactive Studio Dashboard (Copy `.tsx`, Download, or Copy AI Prompt)
+
+Run the live studio locally to test all 55 effects, inspect standalone code, download `.tsx` files, or copy standalone IDE prompts:
+
+```bash
+git clone https://github.com/anwesh-personal/motion-studio.git
+cd motion-studio
 npm install
 npm run dev
 ```
 
-Open the local address Vite prints. **Show index** opens the list. **Cards** and **Effect** switch the main pane. The index stays beside the cards until you hide it.
+Inside the Studio you get:
+- **Dashboard overview** with live catalog telemetry, interaction filters, and quick-install tabs.
+- **Stage view** with `← Prev` / `Next →` keyboard navigation, `Replay`, and a 4-tab developer workbench:
+  - **Standalone Code (`.tsx`)** — 1-click Copy or Download a zero-import `.tsx` file.
+  - **CLI & Agents** — instant copyable `npx` and agent setup commands.
+  - **Prompt for AI** — 100% standalone prompt (never references or depends on Motion Studio).
+  - **Customize & Tips** — props, real-world creative ideas, and best-for use cases.
 
-1. Open a card and watch the effect.
-2. Press **Copy prompt**.
-3. Paste that prompt into your IDE and say which file, or which part of the page, should receive it.
+---
 
-The prompt stays on the screen, so if the copy fails you can select it yourself. **Copy import** is only for code that already depends on this folder.
+### 3. AI Agents (Cursor, Codex, Antigravity, Claude Code, Windsurf, Copilot)
 
-## Use a component from this repo
+Teach your AI coding assistant all 55 effects and integration rules in one command:
+
+```bash
+npx github:anwesh-personal/motion-studio init-agent --target all
+```
+
+This installs:
+- `.cursor/rules/motion-studio.mdc` for **Cursor**
+- `.agents/skills/motion-studio/SKILL.md` for **Codex, Antigravity, Claude Code, and compatible agent harnesses**
+
+Then simply ask your agent:
+> *"Add Motion Studio's `walk-through-zoom` to my landing hero using `/images/atrium.jpg` and tint the portal accent to `#38bdf8`."*
+
+---
+
+### 4. Direct Package Install (`npm`)
+
+Prefer importing components directly?
+
+```bash
+npm install github:anwesh-personal/motion-studio
+```
 
 ```tsx
-import { Shatter, ParticlePortrait } from "motion-studio";
+import { Shatter, BookFlip, ParticlePortrait, SkyTear } from 'motion-studio'
 ```
 
-In another app:
+*(For Next.js, add `transpilePackages: ['motion-studio']` to `next.config.*`.)*
 
-```json
-{ "dependencies": { "motion-studio": "file:../motion-studio" } }
+---
+
+## All 55 Effects
+
+| Category | Effects (`id`) |
+| --- | --- |
+| **3D & Spatial (15)** | `exploded-view` ★ · `depth-parallax` ★ · `book-flip` ★ · `walk-through-zoom` ★ · `shatter` ★ · `spiral-gallery` ★ · `cube-transition` · `bend` · `page-curl` · `screen-zoom` · `record-wall` · `video-ribbon` · `grid-collage` · `rift-transition` · `blinds-transition` |
+| **Canvas, Optics & Particles (17)** | `particle-portrait` ★ · `before-after-hero` ★ · `sky-tear` ★ · `askew-reveal` ★ · `god-rays` ★ · `kaleidoscope` ★ · `galaxy-hover` ★ · `halftone-hover` ★ · `dither-explosion` ★ · `liquid-distortion` ★ · `liquid-drag` ★ · `heat-map` · `dot-matrix-reveal` · `prism` · `pixelate` · `warped-grid` · `ascii-animation` |
+| **Kinetic Type & Editorial (11)** | `text-mask` ★ · `background-text` · `text-scramble` · `wave-text` · `variable-font` · `text-on-path` · `brush-stroke` · `line-boil` · `grainy-gradient` · `article-morph` · `floral-scramble` |
+| **Transitions & Playful Motion (12)** | `venom-button` ★ · `image-accordion` · `push-transition` · `split-screen` · `eyes-follow` · `pixel-animals` · `season-swap` · `motion-path` · `repeater` · `stop-motion` · `wiggle` · `ping-pong` |
+
+★ = Highlighted **Premium** showcase effects.
+
+---
+
+## Customization Ideas & Pro Tips
+
+- **Pass your own artwork:** Every visual effect accepts `src="/your-image.jpg"` and automatically cover-fits or contain-fits cleanly without distortion.
+- **Swap brand tokens in 5 seconds:** Search for `#e7ff6a` (accent lime) or `Fraunces` / `Outfit` inside any standalone `.tsx` file to match your site's palette and typography.
+- **Control scroll scenes programmatically:** Scroll effects (`exploded-view`, `liquid-distortion`, `dither-explosion`, `dot-matrix-reveal`, `article-morph`, `rift-transition`) work out of the box inside a sticky scroll track AND also accept a controlled `progress` prop (`0..1`) if you prefer GSAP ScrollTrigger or Framer Motion's `useScroll`.
+- **Swap `BeforeAfterHero` layers:** Pass only `src` to auto-generate a live Sobel architectural blueprint on the left, or pass custom `before={<BeforeUI />}` and `after={<AfterUI />}` React nodes for Light/Dark or Redesign comparisons.
+- **Accessibility built in:** Every time-driven loop respects `prefers-reduced-motion: reduce` automatically.
+
+---
+
+## Add Your Own Effect (4 Lines)
+
+Motion Studio is designed to stay radically modular — **one catalog drives everything** (sidebar index, dashboard stats, card gallery, stage view, standalone `.tsx` bundler, and CLI):
+
+1. Create `src/effects/<id>/index.tsx` exporting your React component and `EffectDefinition`.
+2. Add its unique image at `public/art/<id>.jpg`.
+3. Register it in `src/catalog.ts`.
+4. Add one mechanism line in `src/prompts.ts` (and optional customization ideas in `src/tips.ts`).
+
+```bash
+npm run build
 ```
 
-Next.js also needs `transpilePackages: ["motion-studio"]`.
+---
 
-Every component renders a working sample with no props. Pass `src` or `children` where the component accepts them, and use your own picture or content.
+## Credits & License
 
-## What a prompt contains
-
-The button builds the prompt from the effect's name, the one-line behaviour, and one mechanism sentence in `src/prompts.ts`. It tells the IDE to:
-
-- add only that effect
-- make a component that works with no props
-- accept an image or children so you can reuse it
-- leave idle motion off when the person prefers reduced motion
-- stand alone in their own project, with no import from this folder
-
-## Add an effect
-
-1. Create `src/effects/<id>/index.tsx`.
-2. Export the component and an `EffectDefinition`.
-3. Append that definition in `src/catalog.ts`.
-4. Add one sentence for that id in `src/prompts.ts`.
-
-The card list is the catalog. There is no second list. If you skip the sentence in `src/prompts.ts`, Copy prompt still works and uses the summary.
-
-```tsx
-export const yourStyle: EffectDefinition = {
-  id: "your-style",
-  name: "Your style",
-  summary: "What a person does, and what the picture does.",
-  drivers: ["pointer"],
-  componentName: "YourStyle",
-  Component: YourStyle,
-}
-```
-
-`drivers` is any of `scroll`, `pointer`, `drag`, `hover`, `time`.
-
-## Pictures
-
-Each effect has one picture at `public/art/<effect-id>.jpg`. The card and the effect use that same file. Particle portrait uses Anwesh Rath’s photograph. The rest are original generated art.
-
-## Where the names came from
-
-The names are the public vocabulary from Charles Liu's reels: the ten website effects, the twenty motion-design effects, the portfolio interactions, the hover and scroll set, and the grain, prism, bend, brush, and god-ray pass. The components here are original implementations of those named behaviours.
+- Created and maintained by **[Anwesh Rath](https://www.anwe.sh)** ([GitHub](https://github.com/anweshrath) · [LinkedIn](https://www.linkedin.com/in/anweshrath) · [AI Standards](https://aistandards.inc) · [Blog](https://aistandards.blog)).
+- Vocabulary inspired by Charles Liu's public web-motion reels; all implementations, interactive physics, tooling, and standalone bundler are original code.
+- Released under the **[MIT License](./LICENSE)** — use freely in personal and commercial projects. If it helped you ship something cool, drop a **★ Star**!

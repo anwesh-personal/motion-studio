@@ -1,17 +1,49 @@
 {
   "name": "motion-studio",
-  "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
+  "description": "55 standalone, zero-dependency interactive React + TypeScript web effects — copy-paste, install via npx CLI, or drop into Cursor / Codex / Antigravity.",
+  "license": "MIT",
+  "author": "Anwesh Rath <https://www.anwe.sh>",
+  "homepage": "https://github.com/anwesh-personal/motion-studio",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/anwesh-personal/motion-studio.git"
+  },
+  "keywords": [
+    "react",
+    "typescript",
+    "animation",
+    "motion",
+    "web-effects",
+    "interactive",
+    "canvas",
+    "3d",
+    "ui-components",
+    "zero-dependency"
+  ],
   "type": "module",
   "sideEffects": false,
+  "bin": {
+    "motion-studio": "./bin/motion-studio.mjs"
+  },
   "exports": {
     ".": "./src/index.ts"
   },
   "types": "./src/index.ts",
+  "files": [
+    "bin",
+    "src",
+    "SKILL.md",
+    "AGENTS.md",
+    ".cursor/rules/motion-studio.mdc",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "cli": "node ./bin/motion-studio.mjs"
   },
   "peerDependencies": {
     "react": ">=18",
