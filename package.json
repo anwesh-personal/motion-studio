@@ -1,7 +1,7 @@
 {
   "name": "motion-studio",
   "version": "1.0.0",
-  "description": "55 standalone, zero-dependency interactive React + TypeScript web effects — copy-paste, install via npx CLI, or drop into Cursor / Codex / Antigravity.",
+  "description": "57 standalone, zero-dependency interactive React + TypeScript web effects — copy-paste, install via npx CLI, or drop into Cursor / Codex / Antigravity.",
   "license": "MIT",
   "author": "Anwesh Rath <https://www.anwe.sh>",
   "homepage": "https://github.com/anwesh-personal/motion-studio",

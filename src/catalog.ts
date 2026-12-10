@@ -15,6 +15,7 @@ import { explodedView } from './effects/exploded-view'
 import { eyesFollow } from './effects/eyes-follow'
 import { floralScramble } from './effects/floral-scramble'
 import { galaxyHover } from './effects/galaxy-hover'
+import { gestureParticles } from './effects/gesture-particles'
 import { godRays } from './effects/god-rays'
 import { grainyGradient } from './effects/grainy-gradient'
 import { gridCollage } from './effects/grid-collage'
@@ -26,6 +27,7 @@ import { lineBoil } from './effects/line-boil'
 import { liquidDistortion } from './effects/liquid-distortion'
 import { liquidDrag } from './effects/liquid-drag'
 import { motionPath } from './effects/motion-path'
+import { orbitalGraph } from './effects/orbital-graph'
 import { pageCurl } from './effects/page-curl'
 import { particlePortrait } from './effects/particle-portrait'
 import { pingPong } from './effects/ping-pong'
@@ -115,6 +117,8 @@ const catalog: readonly EffectDefinition[] = [
   bendCard,
   brushStroke,
   godRays,
+  orbitalGraph,
+  gestureParticles,
 ]
 
 const premium = new Set([
@@ -137,6 +141,8 @@ const premium = new Set([
   'text-mask',
   'halftone-hover',
   'god-rays',
+  'orbital-graph',
+  'gesture-particles',
 ])
 
 export const effects: readonly EffectDefinition[] = catalog.map((effect) =>

@@ -142,6 +142,24 @@ const custom: Record<string, EffectTips> = {
     ],
     bestFor: 'Creative playgrounds, fashion lookbooks, interactive hero posters',
   },
+  'orbital-graph': {
+    props: ['initialNodes?: OrbitalNode[]', 'edges?: [string, string][]', 'className?: string'],
+    ideas: [
+      'Pass your own `initialNodes` & `edges` to map company org charts, security compliance graphs, API dependencies, or ecosystem integrations.',
+      'Swap the three right-panel cards (`risk`, `mandate`, `solution`) for any domain schema (metrics, latency, pricing, documentation links).',
+      'Users can drag any orb live, pan the background, zoom with the vertical control rail or ⌘/Ctrl+scroll, and filter entire rings by category.',
+    ],
+    bestFor: 'Enterprise security/governance storytelling, interactive system architecture, ecosystem maps',
+  },
+  'gesture-particles': {
+    props: ['className?: string'],
+    ideas: [
+      'Click "Enable Hand Camera" to steer 1,400 particles in real time with bare hands — zero ML weights or external CDNs needed.',
+      'Customize `buildHomes` to spell your brand logo or initials in particle coordinates so hands can scatter and reform your wordmark.',
+      'Lower the frame-diff threshold (`diff > 68` → `45`) for dimmer rooms, or raise it (`95`) for bright sunlit offices.',
+    ],
+    bestFor: 'Interactive hero playgrounds, creative agency landing pages, keynote demos & kiosks',
+  },
 }
 
 export function tipsFor(effect: EffectDefinition): EffectTips {

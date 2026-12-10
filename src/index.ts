@@ -60,4 +60,7 @@ export { BackgroundText } from './effects/background-text'
 export { BendCard } from './effects/bend'
 export { BrushStroke } from './effects/brush-stroke'
 export { GodRays } from './effects/god-rays'
+export { OrbitalGraph } from './effects/orbital-graph'
+export type { OrbitalNode, OrbitalCategory } from './effects/orbital-graph'
+export { GestureParticles } from './effects/gesture-particles'
 

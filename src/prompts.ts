@@ -61,6 +61,8 @@ const how: Record<string, string> = {
   bend: 'Tilt one card in rotateX and rotateY toward the pointer, and ease it flat when the pointer leaves.',
   'brush-stroke': 'Draw one thick brush curve across the picture by animating the stroke from hidden to fully drawn.',
   'god-rays': 'Rotate soft light shafts from one point over a dark scene and a simple foreground shape.',
+  'orbital-graph': 'Render an interactive radial hub-and-spoke constellation in SVG with glowing color-coded orbital nodes, animated dashed energy curves, category filter pills, drag-to-rearrange nodes, zoom/pan controls, and a side inspector panel showing the clicked node’s cards.',
+  'gesture-particles': 'Render 1,400 glowing particles on a canvas with switchable formations (orb, vortex, nebula, wave). Connect the webcam via getUserMedia and run lightweight mirrored frame-differencing optical motion tracking on an offscreen canvas so hand swipes push currents, pinches pull a vortex, and big waves detonate a burst — with instant pointer fallback when the camera is off.',
 }
 
 export function aiPrompt(effect: EffectDefinition): string {

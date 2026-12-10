@@ -7,7 +7,7 @@ import { tipsFor } from '../tips'
 import './studio.css'
 
 const drivers: EffectDriver[] = ['pointer', 'time', 'scroll', 'hover', 'drag']
-const spotlightIds = ['book-flip', 'sky-tear', 'particle-portrait', 'walk-through-zoom', 'before-after-hero', 'shatter']
+const spotlightIds = ['orbital-graph', 'gesture-particles', 'book-flip', 'sky-tear', 'particle-portrait', 'walk-through-zoom']
 
 const installOptions = [
   {
@@ -303,7 +303,7 @@ export function Studio() {
                 <input
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
-                  placeholder="Filter 55 effects by name or feel..."
+                  placeholder={`Filter ${effects.length} effects by name or feel...`}
                 />
               </label>
               <div className="chips" role="group" aria-label="Filter by interaction">
@@ -514,7 +514,7 @@ export function Studio() {
         <footer className="foot">
           <div>
             <strong>Anwesh Rath</strong>
-            <span>Motion Studio · 55 zero-dependency interactive web effects</span>
+            <span>Motion Studio · {effects.length} zero-dependency interactive web effects</span>
           </div>
           <nav aria-label="Anwesh Rath links">
             <a href="https://github.com/anwesh-personal/motion-studio" target="_blank" rel="noreferrer">★ Star Repo</a>
