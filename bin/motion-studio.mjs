@@ -55,9 +55,9 @@ function parseArgs(argv) {
   return { cmd: args[0], rest: args.slice(1), flags }
 }
 
-function printHelp() {
+function printHelp(count) {
   console.log(`
-Motion Studio CLI — 72 standalone React + TypeScript web effects (zero runtime deps)
+Motion Studio CLI — ${count} standalone React + TypeScript web effects (zero runtime deps)
 
 Usage:
   npx github:anwesh-personal/motion-studio list
@@ -89,7 +89,7 @@ function cmdAdd(catalog, ids, flags) {
   const targets = flags.all ? catalog : ids.map((id) => byId.get(id)).filter(Boolean)
 
   if (!flags.all && ids.length === 0) {
-    console.error('Missing effect id. Run `list` to see all 72 ids, or pass `--all`.')
+    console.error(`Missing effect id. Run \`list\` to see all ${catalog.length} ids, or pass \`--all\`.`)
     process.exit(1)
   }
 
@@ -134,7 +134,7 @@ function cmdAdd(catalog, ids, flags) {
 function cmdInfo(catalog, id) {
   const item = catalog.find((entry) => entry.id === id)
   if (!item) {
-    console.error(`Unknown effect: ${id}. Run \`list\` to see all 72 ids.`)
+    console.error(`Unknown effect: ${id}. Run \`list\` to see all ${catalog.length} ids.`)
     process.exit(1)
   }
   const hasSrc = /\bsrc\b\s*[?=:]/.test(item.raw)
@@ -145,7 +145,7 @@ function cmdInfo(catalog, id) {
   console.log(`\nUsage:\n${buildUsageSnippet(item, hasSrc)}\n`)
 }
 
-function cmdInitAgent(flags) {
+function cmdInitAgent(flags, count) {
   const target = (flags.target ?? 'all').toLowerCase()
   const skillSrc = fs.readFileSync(path.join(repoRoot, 'SKILL.md'), 'utf8')
   const ruleSrc = fs.readFileSync(path.join(repoRoot, '.cursor', 'rules', 'motion-studio.mdc'), 'utf8')
@@ -164,22 +164,22 @@ function cmdInitAgent(flags) {
     fs.writeFileSync(abs, w.content, 'utf8')
     console.log(`  ✓ installed ${w.dest}`)
   }
-  console.log('\nYour AI agent (Cursor, Codex, Antigravity, Claude Code) now knows all 72 Motion Studio effects and how to install & customize them.\n')
-}
-
-const { cmd, rest, flags } = parseArgs(process.argv.slice(2))
-if (flags.help || !cmd) {
-  printHelp()
-  process.exit(0)
+  console.log(`\nYour AI agent (Cursor, Codex, Antigravity, Claude Code) now knows all ${count} Motion Studio effects and how to install & customize them.\n`)
 }
 
 const catalog = readCatalogMeta()
+const { cmd, rest, flags } = parseArgs(process.argv.slice(2))
+if (flags.help || !cmd) {
+  printHelp(catalog.length)
+  process.exit(0)
+}
+
 if (cmd === 'list' || cmd === 'ls') cmdList(catalog)
 else if (cmd === 'add') cmdAdd(catalog, rest, flags)
 else if (cmd === 'info') cmdInfo(catalog, rest[0])
-else if (cmd === 'init-agent') cmdInitAgent(flags)
+else if (cmd === 'init-agent') cmdInitAgent(flags, catalog.length)
 else {
   console.error(`Unknown command: ${cmd}`)
-  printHelp()
+  printHelp(catalog.length)
   process.exit(1)
 }

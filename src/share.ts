@@ -140,7 +140,49 @@ async function readyFonts() {
   ]).catch(() => undefined)
 }
 
-function paintCard(ctx: CanvasRenderingContext2D, effect: ShareEffect, image: HTMLImageElement | null) {
+export interface SocialCardOptions {
+  src?: string | null
+  accent?: string
+}
+
+function hexToRgb(hex: string): { r: number; g: number; b: number } | null {
+  const raw = hex.trim().replace('#', '')
+  const full = raw.length === 3 ? raw.split('').map((c) => c + c).join('') : raw
+  if (!/^[0-9a-fA-F]{6}$/.test(full)) return null
+  const n = Number.parseInt(full, 16)
+  return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 }
+}
+
+function accentInk(r: number, g: number, b: number): string {
+  const lin = (c: number) => {
+    const s = c / 255
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
+  }
+  const L = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+  return L > 0.62 ? '#12140c' : '#f6f3ec'
+}
+
+function loadCardImage(src: string): Promise<HTMLImageElement> {
+  if (src.startsWith('blob:') || src.startsWith('data:')) {
+    return new Promise((resolve, reject) => {
+      const image = new Image()
+      image.onload = () => resolve(image)
+      image.onerror = () => reject(new Error('image failed'))
+      image.src = src
+    })
+  }
+  return loadImage(src)
+}
+
+function paintCard(
+  ctx: CanvasRenderingContext2D,
+  effect: ShareEffect,
+  image: HTMLImageElement | null,
+  accent = '#e7ff6a',
+) {
+  const rgb = hexToRgb(accent) ?? { r: 231, g: 255, b: 106 }
+  const accentCss = `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`
+  const ink = accentInk(rgb.r, rgb.g, rgb.b)
   ctx.clearRect(0, 0, CARD_W, CARD_H)
   ctx.fillStyle = '#0c1018'
   ctx.fillRect(0, 0, CARD_W, CARD_H)
@@ -181,8 +223,8 @@ function paintCard(ctx: CanvasRenderingContext2D, effect: ShareEffect, image: HT
   ctx.fillRect(0, 0, CARD_W, CARD_H)
 
   const glow = ctx.createRadialGradient(40, 20, 10, 180, 60, 320)
-  glow.addColorStop(0, 'rgba(231, 255, 106, 0.16)')
-  glow.addColorStop(1, 'rgba(231, 255, 106, 0)')
+  glow.addColorStop(0, `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.16)`)
+  glow.addColorStop(1, `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0)`)
   ctx.fillStyle = glow
   ctx.fillRect(0, 0, CARD_W, CARD_H)
 
@@ -197,9 +239,9 @@ function paintCard(ctx: CanvasRenderingContext2D, effect: ShareEffect, image: HT
 
   if (effect.premium) {
     pill(ctx, 48 + brandW + 12, 42, 'PREMIUM', {
-      fill: '#e7ff6a',
-      color: '#12140c',
-      border: 'rgba(231, 255, 106, 0.0)',
+      fill: accentCss,
+      color: ink,
+      border: 'rgba(0, 0, 0, 0)',
       font: '600 13px "JetBrains Mono", ui-monospace, monospace',
       padX: 14,
       h: 36,
@@ -228,8 +270,8 @@ function paintCard(ctx: CanvasRenderingContext2D, effect: ShareEffect, image: HT
   const cmd = `npx github:anwesh-personal/motion-studio add ${effect.id}`
   pill(ctx, 48, 544, cmd, {
     fill: 'rgba(8, 10, 14, 0.8)',
-    color: '#e7ff6a',
-    border: 'rgba(231, 255, 106, 0.28)',
+    color: accentCss,
+    border: `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.28)`,
     font: '600 20px "JetBrains Mono", ui-monospace, monospace',
     padX: 18,
     h: 44,
@@ -244,9 +286,11 @@ export async function renderSocialCard(
   canvas: HTMLCanvasElement,
   effect: ShareEffect,
   isCurrent: () => boolean = () => true,
+  options?: SocialCardOptions,
 ): Promise<void> {
-  const [image] = await Promise.all([
-    loadImage(effectArt(effect.id)).catch(() => null),
+  const custom = options?.src ? await loadCardImage(options.src).catch(() => null) : null
+  const [fallback] = await Promise.all([
+    custom ? Promise.resolve(null) : loadImage(effectArt(effect.id)).catch(() => null),
     readyFonts(),
   ])
   if (!isCurrent()) return
@@ -256,12 +300,12 @@ export async function renderSocialCard(
   canvas.height = CARD_H
   ctx.imageSmoothingEnabled = true
   ctx.imageSmoothingQuality = 'high'
-  paintCard(ctx, effect, image)
+  paintCard(ctx, effect, custom ?? fallback, options?.accent || '#e7ff6a')
 }
 
-export async function downloadSocialCard(effect: ShareEffect): Promise<void> {
+export async function downloadSocialCard(effect: ShareEffect, options?: SocialCardOptions): Promise<void> {
   const canvas = document.createElement('canvas')
-  await renderSocialCard(canvas, effect)
+  await renderSocialCard(canvas, effect, () => true, options)
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
   if (!blob) return
   const url = URL.createObjectURL(blob)

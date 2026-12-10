@@ -1,6 +1,6 @@
 ---
 name: motion-studio
-description: Add, customize, or build any of the 72 standalone React + TypeScript web animation effects from Motion Studio (Cursor, Codex, Antigravity, Claude Code, Windsurf, Copilot).
+description: Add, customize, or build any standalone React + TypeScript web animation effect from Motion Studio (Cursor, Codex, Antigravity, Claude Code, Windsurf, Copilot).
 ---
 
 # Motion Studio Agent Skill
@@ -12,7 +12,7 @@ Use this skill whenever the user asks to add a high-craft interactive web effect
 Pull any effect directly as a 100% standalone `.tsx` file into the user's codebase — no runtime npm package required:
 
 ```bash
-# List all 72 effects
+# Browse all effect IDs
 npx github:anwesh-personal/motion-studio list
 
 # Add one or more standalone components into src/components/motion/
@@ -21,11 +21,11 @@ npx github:anwesh-personal/motion-studio add book-flip sky-tear particle-portrai
 # Specify a custom destination folder (e.g. Next.js app router)
 npx github:anwesh-personal/motion-studio add shatter --dir components/motion
 
-# Add all 72 standalone components
+# Add every standalone component
 npx github:anwesh-personal/motion-studio add --all
 ```
 
-## Available Effects (72)
+## All Effects
 
 - **3D, Spatial & Graphs:** `villa-tour`, `orbital-graph`, `exploded-view`, `depth-parallax`, `book-flip`, `cube-transition`, `bend`, `page-curl`, `walk-through-zoom`, `screen-zoom`, `record-wall`, `video-ribbon`, `grid-collage`, `shatter`, `rift-transition`, `blinds-transition`, `spiral-gallery`
 - **Canvas, Camera & Particles:** `gesture-particles`, `particle-portrait`, `before-after-hero`, `sky-tear`, `askew-reveal`, `god-rays`, `kaleidoscope`, `galaxy-hover`, `heat-map`, `halftone-hover`, `dither-explosion`, `dot-matrix-reveal`, `liquid-distortion`, `liquid-drag`, `prism`, `pixelate`, `warped-grid`, `ascii-animation`

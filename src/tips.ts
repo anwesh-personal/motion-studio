@@ -145,7 +145,7 @@ const custom: Record<string, EffectTips> = {
   'orbital-graph': {
     props: ['initialNodes?: OrbitalNode[]', 'edges?: [string, string][]', 'className?: string'],
     ideas: [
-      'Pass your own `initialNodes` & `edges` to map company org charts, security compliance graphs, API dependencies, or ecosystem integrations.',
+      'The sample hub reads CENTRAL CORE / MESH HUB. Pass your own `initialNodes` & `edges` to map org charts, system graphs, API dependencies, or ecosystem integrations.',
       'Swap the three right-panel cards (`risk`, `mandate`, `solution`) for any domain schema (metrics, latency, pricing, documentation links).',
       'Users can drag any orb live, pan the background, zoom with the vertical control rail or ⌘/Ctrl+scroll, and filter entire rings by category.',
     ],
@@ -163,11 +163,11 @@ const custom: Record<string, EffectTips> = {
   'villa-tour': {
     props: ['rooms?: TourRoom[]', 'className?: string'],
     ideas: [
-      'Traditional coders: pass your own `rooms` array (`{ id, name, parentId, accent, doors, artifacts }`) — connect doors across infinite nesting levels (`Entrance → AI Standards → Sidechain Vault → XRPL Anchor Sanctum`) in plain JSON.',
+      'Traditional coders: pass your own `rooms` array (`{ id, name, parentId, accent, doors, artifacts }`) — connect doors across infinite nesting levels (`Entrance → Central Rotunda → Security Vault → Genesis Sanctum`) in plain JSON.',
       'AI coders (Cursor/Codex/AG): run `npx github:anwesh-personal/motion-studio add villa-tour` and tell your agent "Replace DEFAULT_TOUR_ROOMS with rooms for our product pillars [X, Y, Z] and add 2 corner pedestals per room."',
       'Visitors can roam every corner with WASD/Arrows or "Hold to Walk", drag 360° to look around, click any glowing doorway to walk straight through, and track their facing cone on the live radar.',
     ],
-    bestFor: 'Interactive product headquarters (e.g. AI Standards: Sidechain, Nexus, Harnesses, RathOS), 3D showrooms, virtual villas & museums',
+    bestFor: 'Interactive headquarters (Central Rotunda, Security Vault, Genesis Sanctum, Compute Nexus, Tooling Lab, Command Deck), 3D showrooms, virtual villas & museums',
   },
   'neural-loom': {
     props: ['src?: string', 'className?: string'],

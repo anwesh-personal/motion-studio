@@ -28,14 +28,14 @@ const CATEGORY_META: Record<OrbitalCategory, { label: string; color: string; glo
 const DEFAULT_NODES: OrbitalNode[] = [
   {
     id: 'hub',
-    label: 'PRIVATE HUB',
-    sub: 'Sovereign Core',
+    label: 'CENTRAL CORE',
+    sub: 'Mesh Hub',
     category: 'core',
     x: 420,
     y: 300,
     risk: 'Without an independent, tamper-evident record under your own control, organizations are trapped between leaking secrets on public chains or relying on editable logs.',
-    mandate: 'SOX 302/404 · SEC 10b-5 · EU AI Act · DORA · GDPR · HIPAA · FRCP 37(e)',
-    solution: 'Inside your own perimeter, the sovereign core enforces budgets, human-in-the-lead sign-off, and cryptographic receipts before money or data ever moves.',
+    mandate: 'Mesh policy · Runtime budgets · Audit lineage · Human sign-off',
+    solution: 'Inside your own perimeter, the mesh hub enforces budgets, human-in-the-lead sign-off, and cryptographic receipts before money or data ever moves.',
   },
   // Inner leadership ring
   {
@@ -593,14 +593,11 @@ export function OrbitalGraph({
                     />
                     {isHub ? (
                       <>
-                        <text textAnchor="middle" y="-6" fill="#38e8b0" fontSize="9" fontWeight="700" letterSpacing="2">
-                          CORE
+                        <text textAnchor="middle" y="-2" fill="#38e8b0" fontSize="7.5" fontWeight="700" letterSpacing="0.6">
+                          CENTRAL CORE
                         </text>
-                        <text textAnchor="middle" y="9" fill="#ffffff" fontSize="11" fontWeight="700" letterSpacing="1">
-                          PRIVATE
-                        </text>
-                        <text textAnchor="middle" y="21" fill="#8ad8c4" fontSize="8" letterSpacing="1">
-                          SIDECHAIN
+                        <text textAnchor="middle" y="12" fill="#ffffff" fontSize="8" fontWeight="700" letterSpacing="1.1">
+                          MESH HUB
                         </text>
                       </>
                     ) : (

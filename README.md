@@ -1,11 +1,11 @@
 # Motion Studio
 
-**72 standalone, zero-dependency interactive React + TypeScript web effects** — built by [Anwesh Rath](https://www.anwe.sh).
+**Standalone, zero-dependency interactive React + TypeScript web effects** — built by [Anwesh Rath](https://www.anwe.sh).
 
 Copy a self-contained `.tsx` file, install any component via the `npx` CLI (shadcn-style), import directly from GitHub, or hand the standalone prompt / skill to **Cursor, Codex, Antigravity, or Claude Code**.
 
 ![v1.1.0](https://img.shields.io/badge/v1.1.0-111111?style=flat-square)
-![72 Effects](https://img.shields.io/badge/Effects-72-f5f2eb?style=flat-square)
+![All Effects](https://img.shields.io/badge/All%20Effects-Catalog-f5f2eb?style=flat-square)
 ![License: MIT](https://img.shields.io/badge/License-MIT-e7ff6a?style=flat-square)
 ![React 18+](https://img.shields.io/badge/React-18%2B-61dafb?style=flat-square)
 ![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178c6?style=flat-square)
@@ -27,7 +27,7 @@ Copy a self-contained `.tsx` file, install any component via the `npx` CLI (shad
 Pull any effect straight into your project as a **100% standalone `.tsx` file** with only the exact helpers it needs inlined:
 
 ```bash
-# Browse all 72 effect IDs
+# Browse all effect IDs
 npx github:anwesh-personal/motion-studio list
 
 # Add one or more standalone components into src/components/motion/
@@ -36,7 +36,7 @@ npx github:anwesh-personal/motion-studio add book-flip sky-tear particle-portrai
 # Specify a custom folder (Next.js App Router, Remix, Astro, Vite...)
 npx github:anwesh-personal/motion-studio add shatter --dir components/motion
 
-# Pull all 72 standalone components at once
+# Pull every standalone component at once
 npx github:anwesh-personal/motion-studio add --all
 ```
 
@@ -60,7 +60,7 @@ export default function Hero() {
 
 ### 2. Interactive Studio Dashboard (Copy `.tsx`, Download, or Copy AI Prompt)
 
-Run the live studio locally to test all 72 effects, inspect standalone code, download `.tsx` files, or copy standalone IDE prompts:
+Run the live studio locally to test every effect, inspect standalone code, download `.tsx` files, or copy standalone IDE prompts:
 
 ```bash
 git clone https://github.com/anwesh-personal/motion-studio.git
@@ -81,7 +81,7 @@ Inside the Studio you get:
 
 ### 3. AI Agents (Cursor, Codex, Antigravity, Claude Code, Windsurf, Copilot)
 
-Teach your AI coding assistant all 72 effects and integration rules in one command:
+Teach your AI coding assistant every effect and the integration rules in one command:
 
 ```bash
 npx github:anwesh-personal/motion-studio init-agent --target all
@@ -112,7 +112,7 @@ import { Shatter, BookFlip, ParticlePortrait, SkyTear } from 'motion-studio'
 
 ---
 
-## All 72 Effects
+## All Effects
 
 | Category | Effects (`id`) |
 | --- | --- |

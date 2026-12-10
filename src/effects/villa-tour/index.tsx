@@ -49,22 +49,22 @@ export type TourRoom = {
 export const DEFAULT_TOUR_ROOMS: TourRoom[] = [
   {
     id: 'rotunda',
-    name: 'AI Standards Rotunda',
+    name: 'Central Rotunda',
     wing: 'Main Atrium',
     accent: '#38e8b0',
     wallTint: '#111a26',
     floorTint: '#0b1018',
     summary: 'Central entry hall. Walk around with WASD, drag to look 360°, or click any glowing portal to go deeper.',
     doors: [
-      { id: 'd-sidechain', label: 'Sidechain Vault', sub: 'Immutable Proof', targetRoomId: 'sidechain', wall: 'north', offset: -0.45, accent: '#38e8b0' },
-      { id: 'd-nexus', label: 'Sovereign Nexus', sub: 'Private Models', targetRoomId: 'nexus', wall: 'north', offset: 0.45, accent: '#58a6ff' },
-      { id: 'd-harnesses', label: 'Custom Harnesses', sub: 'Agent Tooling', targetRoomId: 'harnesses', wall: 'east', offset: 0, accent: '#e7ff6a' },
-      { id: 'd-rathos', label: 'RathOS Deck', sub: 'Control Plane', targetRoomId: 'rathos', wall: 'west', offset: 0, accent: '#a882ff' },
+      { id: 'd-vault', label: 'Security Vault', sub: 'Immutable Proof', targetRoomId: 'vault', wall: 'north', offset: -0.45, accent: '#38e8b0' },
+      { id: 'd-compute', label: 'Compute Nexus', sub: 'Local Models', targetRoomId: 'compute', wall: 'north', offset: 0.45, accent: '#58a6ff' },
+      { id: 'd-tooling', label: 'Tooling Lab', sub: 'Agent Tooling', targetRoomId: 'tooling', wall: 'east', offset: 0, accent: '#e7ff6a' },
+      { id: 'd-command', label: 'Command Deck', sub: 'Control Plane', targetRoomId: 'command', wall: 'west', offset: 0, accent: '#a882ff' },
     ],
     artifacts: [
       {
         id: 'art-charter',
-        title: 'Sovereign Charter',
+        title: 'Atrium Charter',
         tag: 'Center Pedestal',
         metric: 'Zero Cloud Lock-In · 100% Verifiable',
         summary: 'Every room in this headquarters represents an independent pillar. Walk up to any pedestal or click a portal to dive deeper.',
@@ -87,8 +87,8 @@ export const DEFAULT_TOUR_ROOMS: TourRoom[] = [
     ],
   },
   {
-    id: 'sidechain',
-    name: 'Private Sidechain Vault',
+    id: 'vault',
+    name: 'Security Vault',
     wing: 'Depth Level 02',
     parentId: 'rotunda',
     accent: '#38e8b0',
@@ -96,8 +96,8 @@ export const DEFAULT_TOUR_ROOMS: TourRoom[] = [
     floorTint: '#081314',
     summary: 'Tamper-evident hash-chained receipts sealed inside your own perimeter without leaking raw secrets.',
     doors: [
-      { id: 'd-anchor', label: 'XRPL Anchor Sanctum', sub: 'Go Deeper → Level 03', targetRoomId: 'anchor', wall: 'north', offset: 0, accent: '#facc15' },
-      { id: 'd-back-rot-1', label: '← AI Standards Rotunda', sub: 'Return to Hub', targetRoomId: 'rotunda', wall: 'south', offset: 0, accent: '#94a3b8' },
+      { id: 'd-genesis', label: 'Genesis Sanctum', sub: 'Go Deeper → Level 03', targetRoomId: 'genesis', wall: 'north', offset: 0, accent: '#facc15' },
+      { id: 'd-back-rot-1', label: '← Central Rotunda', sub: 'Return to Hub', targetRoomId: 'rotunda', wall: 'south', offset: 0, accent: '#94a3b8' },
     ],
     artifacts: [
       {
@@ -125,17 +125,17 @@ export const DEFAULT_TOUR_ROOMS: TourRoom[] = [
     ],
   },
   {
-    id: 'anchor',
-    name: 'XRPL Anchor Sanctum',
+    id: 'genesis',
+    name: 'Genesis Sanctum',
     wing: 'Depth Level 03 · Inner Core',
-    parentId: 'sidechain',
+    parentId: 'vault',
     accent: '#facc15',
     wallTint: '#1f1a10',
     floorTint: '#120f09',
     summary: 'Deepest verification vault: periodic cryptographic roots stamped onto an independent public ledger.',
     doors: [
-      { id: 'd-back-sc', label: '← Sidechain Vault', sub: 'Back to Level 02', targetRoomId: 'sidechain', wall: 'south', offset: 0, accent: '#38e8b0' },
-      { id: 'd-back-hub', label: '← Main Rotunda', sub: 'Jump to Level 01', targetRoomId: 'rotunda', wall: 'west', offset: 0, accent: '#94a3b8' },
+      { id: 'd-back-vault', label: '← Security Vault', sub: 'Back to Level 02', targetRoomId: 'vault', wall: 'south', offset: 0, accent: '#38e8b0' },
+      { id: 'd-back-hub', label: '← Central Rotunda', sub: 'Jump to Level 01', targetRoomId: 'rotunda', wall: 'west', offset: 0, accent: '#94a3b8' },
     ],
     artifacts: [
       {
@@ -152,8 +152,8 @@ export const DEFAULT_TOUR_ROOMS: TourRoom[] = [
     ],
   },
   {
-    id: 'nexus',
-    name: 'Sovereign Models Nexus',
+    id: 'compute',
+    name: 'Compute Nexus',
     wing: 'Depth Level 02',
     parentId: 'rotunda',
     accent: '#58a6ff',
@@ -161,8 +161,8 @@ export const DEFAULT_TOUR_ROOMS: TourRoom[] = [
     floorTint: '#090e1a',
     summary: 'Dedicated GPU inference chamber running open-weight models inside your own walls with zero external telemetry.',
     doors: [
-      { id: 'd-to-harnesses', label: 'Custom Harnesses →', sub: 'Cross-Link Wing', targetRoomId: 'harnesses', wall: 'east', offset: 0, accent: '#e7ff6a' },
-      { id: 'd-back-rot-2', label: '← AI Standards Rotunda', sub: 'Return to Hub', targetRoomId: 'rotunda', wall: 'south', offset: 0, accent: '#94a3b8' },
+      { id: 'd-to-tooling', label: 'Tooling Lab →', sub: 'Cross-Link Wing', targetRoomId: 'tooling', wall: 'east', offset: 0, accent: '#e7ff6a' },
+      { id: 'd-back-rot-2', label: '← Central Rotunda', sub: 'Return to Hub', targetRoomId: 'rotunda', wall: 'south', offset: 0, accent: '#94a3b8' },
     ],
     artifacts: [
       {
@@ -190,8 +190,8 @@ export const DEFAULT_TOUR_ROOMS: TourRoom[] = [
     ],
   },
   {
-    id: 'harnesses',
-    name: 'Custom Harnesses Lab',
+    id: 'tooling',
+    name: 'Tooling Lab',
     wing: 'Depth Level 02',
     parentId: 'rotunda',
     accent: '#e7ff6a',
@@ -199,8 +199,8 @@ export const DEFAULT_TOUR_ROOMS: TourRoom[] = [
     floorTint: '#0f120b',
     summary: 'Deterministic tool-execution sandboxes, human-in-the-lead gates, and enterprise workflow connectors.',
     doors: [
-      { id: 'd-to-rathos', label: 'RathOS Command Deck →', sub: 'Cross-Link Wing', targetRoomId: 'rathos', wall: 'north', offset: 0, accent: '#a882ff' },
-      { id: 'd-back-rot-3', label: '← AI Standards Rotunda', sub: 'Return to Hub', targetRoomId: 'rotunda', wall: 'west', offset: 0, accent: '#94a3b8' },
+      { id: 'd-to-command', label: 'Command Deck →', sub: 'Cross-Link Wing', targetRoomId: 'command', wall: 'north', offset: 0, accent: '#a882ff' },
+      { id: 'd-back-rot-3', label: '← Central Rotunda', sub: 'Return to Hub', targetRoomId: 'rotunda', wall: 'west', offset: 0, accent: '#94a3b8' },
     ],
     artifacts: [
       {
@@ -217,8 +217,8 @@ export const DEFAULT_TOUR_ROOMS: TourRoom[] = [
     ],
   },
   {
-    id: 'rathos',
-    name: 'RathOS Command Deck',
+    id: 'command',
+    name: 'Command Deck',
     wing: 'Depth Level 02',
     parentId: 'rotunda',
     accent: '#a882ff',
@@ -226,8 +226,8 @@ export const DEFAULT_TOUR_ROOMS: TourRoom[] = [
     floorTint: '#0e0a18',
     summary: 'Unified operator cockpit orchestrating fleets, deployments, keys, and live telemetry across every node.',
     doors: [
-      { id: 'd-to-sidechain', label: 'Sidechain Vault →', sub: 'Cross-Link Wing', targetRoomId: 'sidechain', wall: 'north', offset: 0, accent: '#38e8b0' },
-      { id: 'd-back-rot-4', label: '← AI Standards Rotunda', sub: 'Return to Hub', targetRoomId: 'rotunda', wall: 'east', offset: 0, accent: '#94a3b8' },
+      { id: 'd-to-vault', label: 'Security Vault →', sub: 'Cross-Link Wing', targetRoomId: 'vault', wall: 'north', offset: 0, accent: '#38e8b0' },
+      { id: 'd-back-rot-4', label: '← Central Rotunda', sub: 'Return to Hub', targetRoomId: 'rotunda', wall: 'east', offset: 0, accent: '#94a3b8' },
     ],
     artifacts: [
       {

@@ -1,10 +1,11 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type DragEvent, type MouseEvent } from 'react'
 import { driverLabel, effects, type EffectDriver } from 'motion-studio'
 import { aiPrompt } from '../prompts'
 import { imageFor } from '../lib/photos'
 import { downloadSocialCard, effectShareUrl, renderSocialCard, shareCopy, socialLinks } from '../share'
 import { cliCommand, standaloneCode, usageSnippet } from '../standalone'
 import { tipsFor } from '../tips'
+import { HeroCanvas } from './HeroCanvas'
 import { Logo } from './Logo'
 import './studio.css'
 
@@ -36,18 +37,42 @@ const installOptions = [
   {
     id: 'npm',
     label: 'npm install',
-    note: 'Import any of the 72 React components directly as a package.',
+    note: `Import any of the ${effects.length} React components directly as a package.`,
     cmd: 'npm install github:anwesh-personal/motion-studio',
   },
   {
     id: 'clone',
     label: 'Run Studio locally',
-    note: 'Clone and run this interactive 72-effect studio on localhost.',
+    note: `Clone and run this interactive ${effects.length}-effect studio on localhost.`,
     cmd: 'git clone https://github.com/anwesh-personal/motion-studio.git && cd motion-studio && npm i && npm run dev',
   },
 ] as const
 
 type WorkbenchTab = 'code' | 'cli' | 'prompt' | 'tips'
+
+const ACCENTS = [
+  { hex: '#e7ff6a', name: 'Acid Lime' },
+  { hex: '#38e8b0', name: 'Bio Emerald' },
+  { hex: '#38bdf8', name: 'Electric Cyan' },
+  { hex: '#facc15', name: 'Solar Gold' },
+  { hex: '#ff5c7a', name: 'Crimson Rose' },
+  { hex: '#a882ff', name: 'Violet Plasma' },
+] as const
+
+function accentSoft(hex: string) {
+  const raw = hex.replace('#', '')
+  const full = raw.length === 3 ? raw.split('').map((c) => c + c).join('') : raw
+  const n = Number.parseInt(full, 16)
+  if (!Number.isFinite(n) || full.length !== 6) return 'rgba(231, 255, 106, 0.14)'
+  const r = (n >> 16) & 255
+  const g = (n >> 8) & 255
+  const b = n & 255
+  return `rgba(${r}, ${g}, ${b}, 0.14)`
+}
+
+function isImageFile(file: File) {
+  return file.type.startsWith('image/') || /\.(png|jpe?g|gif|webp|avif|bmp|svg)$/i.test(file.name)
+}
 
 function CopyButton({ text, idle, done, quiet = false }: { text: string; idle: string; done: string; quiet?: boolean }) {
   const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle')
@@ -102,6 +127,17 @@ export function Studio() {
   const shareCanvasRef = useRef<HTMLCanvasElement>(null)
   const mainRef = useRef<HTMLDivElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
+  const fileRef = useRef<HTMLInputElement>(null)
+  const paletteInputRef = useRef<HTMLInputElement>(null)
+  const customSrcRef = useRef<string | null>(null)
+  const [customSrc, setCustomSrc] = useState<string | null>(null)
+  const [accent, setAccent] = useState('#e7ff6a')
+  const [dragOver, setDragOver] = useState(false)
+  const [canRecord, setCanRecord] = useState(false)
+  const [recLeft, setRecLeft] = useState<number | null>(null)
+  const [paletteOpen, setPaletteOpen] = useState(false)
+  const [paletteQuery, setPaletteQuery] = useState('')
+  const [paletteIndex, setPaletteIndex] = useState(0)
 
   function resetScroll() {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
@@ -193,11 +229,25 @@ export function Studio() {
     })
   }, [driver, query])
 
+  const paletteHits = useMemo(() => {
+    const needle = paletteQuery.trim().toLowerCase()
+    return effects.filter((effect) => {
+      if (!needle) return true
+      const hay = `${effect.name} ${effect.id} ${effect.summary} ${effect.drivers.join(' ')}`.toLowerCase()
+      return hay.includes(needle)
+    })
+  }, [paletteQuery])
+
   const openIndex = Math.max(0, effects.findIndex((effect) => effect.id === openId))
   const open = effects[openIndex] ?? effects[0]
   const View = open?.Component
   const prompt = open ? aiPrompt(open) : ''
-  const code = useMemo(() => (open ? standaloneCode(open) : ''), [open])
+  const code = useMemo(() => {
+    if (!open) return ''
+    const raw = standaloneCode(open)
+    if (accent.toLowerCase() === '#e7ff6a') return raw
+    return raw.replaceAll('#e7ff6a', accent)
+  }, [open, accent])
   const usage = useMemo(() => (open ? usageSnippet(open) : ''), [open])
   const tips = useMemo(() => (open ? tipsFor(open) : null), [open])
   const activeInstall = installOptions.find((o) => o.id === installTab) ?? installOptions[0]
@@ -207,6 +257,70 @@ export function Studio() {
   const shareEffect = effects.find((effect) => effect.id === shareId) ?? null
   const shareUrls = shareEffect ? effectShareUrl(shareEffect) : null
   const shareIntents = shareEffect ? socialLinks(shareEffect) : null
+
+  function adoptImage(file: File | undefined) {
+    if (!file || !isImageFile(file)) return
+    const url = URL.createObjectURL(file)
+    if (customSrcRef.current) URL.revokeObjectURL(customSrcRef.current)
+    customSrcRef.current = url
+    setCustomSrc(url)
+  }
+
+  function resetImage() {
+    if (customSrcRef.current) URL.revokeObjectURL(customSrcRef.current)
+    customSrcRef.current = null
+    setCustomSrc(null)
+  }
+
+  function openPalette() {
+    setPaletteQuery('')
+    setPaletteIndex(0)
+    setPaletteOpen(true)
+  }
+
+  async function recordClip() {
+    const canvas = stageRef.current?.querySelector('canvas')
+    if (!(canvas instanceof HTMLCanvasElement)) return
+    if (typeof canvas.captureStream !== 'function' || typeof MediaRecorder === 'undefined' || !open) return
+    let stream: MediaStream
+    let recorder: MediaRecorder
+    try {
+      stream = canvas.captureStream(30)
+      const mime = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find((type) =>
+        MediaRecorder.isTypeSupported(type),
+      )
+      recorder = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined)
+    } catch {
+      return
+    }
+    const chunks: Blob[] = []
+    recorder.ondataavailable = (event) => {
+      if (event.data.size > 0) chunks.push(event.data)
+    }
+    const done = new Promise<Blob>((resolve) => {
+      recorder.onstop = () => resolve(new Blob(chunks, { type: 'video/webm' }))
+    })
+    const started = performance.now()
+    setRecLeft(5)
+    recorder.start()
+    const timer = window.setInterval(() => {
+      setRecLeft(Math.max(0, 5 - (performance.now() - started) / 1000))
+    }, 100)
+    await new Promise((resolve) => window.setTimeout(resolve, 5000))
+    window.clearInterval(timer)
+    if (recorder.state !== 'inactive') recorder.stop()
+    stream.getTracks().forEach((track) => track.stop())
+    const blob = await done
+    setRecLeft(null)
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `${open.id}-motion-studio.webm`
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    URL.revokeObjectURL(url)
+  }
 
   function choose(id: string, tab?: WorkbenchTab) {
     const effect = effects.find((item) => item.id === id)
@@ -268,14 +382,17 @@ export function Studio() {
     if (!canvas) return
     const id = shareEffect.id
     let alive = true
-    void renderSocialCard(canvas, shareEffect, () => alive && id === shareEffect.id)
+    void renderSocialCard(canvas, shareEffect, () => alive && id === shareEffect.id, {
+      src: customSrc,
+      accent,
+    })
     return () => {
       alive = false
     }
-  }, [shareEffect, shareNonce])
+  }, [shareEffect, shareNonce, customSrc, accent])
 
   useEffect(() => {
-    if (cards) return
+    if (cards || paletteOpen) return
     const onKey = (event: KeyboardEvent) => {
       const tag = (event.target as HTMLElement | null)?.tagName
       if (tag === 'INPUT' || tag === 'TEXTAREA') return
@@ -287,6 +404,91 @@ export function Studio() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   })
+
+  useEffect(() => {
+    return () => {
+      if (customSrcRef.current) URL.revokeObjectURL(customSrcRef.current)
+    }
+  }, [])
+
+  useEffect(() => {
+    setPaletteIndex(0)
+  }, [paletteQuery])
+
+  useEffect(() => {
+    if (!paletteOpen) return
+    const frame = requestAnimationFrame(() => paletteInputRef.current?.focus())
+    return () => cancelAnimationFrame(frame)
+  }, [paletteOpen])
+
+  useEffect(() => {
+    if (!paletteOpen) return
+    document.getElementById('cmdk-active')?.scrollIntoView({ block: 'nearest' })
+  }, [paletteOpen, paletteIndex, paletteQuery])
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setPaletteOpen((open) => {
+          if (open) return false
+          setPaletteQuery('')
+          setPaletteIndex(0)
+          return true
+        })
+        return
+      }
+      if (!paletteOpen) return
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        setPaletteOpen(false)
+        return
+      }
+      if (event.key === 'ArrowDown') {
+        event.preventDefault()
+        setPaletteIndex((index) => Math.min(Math.max(paletteHits.length - 1, 0), index + 1))
+        return
+      }
+      if (event.key === 'ArrowUp') {
+        event.preventDefault()
+        setPaletteIndex((index) => Math.max(0, index - 1))
+        return
+      }
+      if (event.key === 'Enter') {
+        const hit = paletteHits[Math.min(paletteIndex, Math.max(paletteHits.length - 1, 0))]
+        if (!hit) return
+        event.preventDefault()
+        choose(hit.id)
+        setPaletteOpen(false)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
+
+  useEffect(() => {
+    if (cards) {
+      setCanRecord(false)
+      return
+    }
+    const root = stageRef.current
+    if (!root) return
+    const check = () => {
+      const canvas = root.querySelector('canvas')
+      const supported =
+        typeof MediaRecorder !== 'undefined' &&
+        typeof HTMLCanvasElement !== 'undefined' &&
+        'captureStream' in HTMLCanvasElement.prototype
+      setCanRecord(canvas instanceof HTMLCanvasElement && supported)
+    }
+    check()
+    const observer = new MutationObserver(check)
+    observer.observe(root, { childList: true, subtree: true })
+    return () => observer.disconnect()
+  }, [cards, openId, stageKey, customSrc])
+
+  const paletteCursor = Math.min(paletteIndex, Math.max(paletteHits.length - 1, 0))
+  const StageView = View as ComponentType<{ src?: string }> | undefined
 
   return (
     <div className={rail ? 'shell' : 'shell rail-closed'}>
@@ -349,6 +551,10 @@ export function Studio() {
                 Stage
               </button>
             </div>
+            <button type="button" className="cmdk-pill" onClick={openPalette}>
+              <span>Search effects</span>
+              <kbd>⌘K</kbd>
+            </button>
             <a className="ghost" href="https://github.com/anwesh-personal/motion-studio" target="_blank" rel="noreferrer">
               ★ GitHub
             </a>
@@ -361,7 +567,7 @@ export function Studio() {
         {cards ? (
           <div className="board">
             <header className="hero">
-              <div className="hero-glow" aria-hidden="true" />
+              <HeroCanvas />
               <p className="dash-eyebrow">Creative coding catalog</p>
               <h1>Motion Studio</h1>
               <p>Standalone React + TypeScript effects. Copy the component, install with one command, or hand the prompt to an agent.</p>
@@ -490,7 +696,10 @@ export function Studio() {
             {reduced ? <p className="empty">Reduced motion is active. Idle loops stay calm.</p> : null}
           </div>
         ) : open && View ? (
-          <div className="stage-shell">
+          <div
+            className="stage-shell"
+            style={{ ['--accent' as string]: accent, ['--accent-soft' as string]: accentSoft(accent) }}
+          >
             <div className="stage-wrap">
               <div className="stage-bar">
                 <div className="stage-title">
@@ -513,14 +722,87 @@ export function Studio() {
                   <button type="button" className="ghost" onClick={() => setStageKey((k) => k + 1)}>
                     Replay
                   </button>
+                  <button
+                    type="button"
+                    className={recLeft !== null ? 'ghost rec-live' : canRecord ? 'ghost' : 'ghost is-quiet'}
+                    aria-disabled={!canRecord || recLeft !== null}
+                    title={canRecord ? 'Record a 5 second WebM from the canvas' : 'Canvas clip export (use canvas effects)'}
+                    onClick={() => {
+                      if (!canRecord || recLeft !== null) return
+                      void recordClip()
+                    }}
+                  >
+                    {recLeft !== null ? `REC ${Math.max(1, Math.ceil(recLeft))}s…` : '● Record 5s'}
+                  </button>
                   <button type="button" className="ghost" onClick={() => openShare(open.id)}>
                     Share
                   </button>
                   <CopyButton text={code} idle="Copy .tsx" done="Copied!" />
                 </div>
               </div>
-              <div className="stage" ref={stageRef}>
-                <View key={`${open.id}-${stageKey}`} />
+              <div className="live-bar">
+                <div className="live-group">
+                  <span className="live-label">Try your image</span>
+                  <button type="button" className="ghost small" onClick={() => fileRef.current?.click()}>
+                    Upload
+                  </button>
+                  <input
+                    ref={fileRef}
+                    type="file"
+                    accept="image/*"
+                    hidden
+                    onChange={(event) => {
+                      adoptImage(event.target.files?.[0])
+                      event.target.value = ''
+                    }}
+                  />
+                  {customSrc ? (
+                    <button type="button" className="ghost small" onClick={resetImage}>
+                      Reset image
+                    </button>
+                  ) : null}
+                </div>
+                <div className="live-group" role="group" aria-label="Live accent">
+                  {ACCENTS.map((swatch) => (
+                    <button
+                      key={swatch.hex}
+                      type="button"
+                      className="swatch"
+                      aria-label={swatch.name}
+                      aria-pressed={accent.toLowerCase() === swatch.hex}
+                      title={swatch.name}
+                      style={{ background: swatch.hex, color: swatch.hex }}
+                      onClick={() => setAccent(swatch.hex)}
+                    />
+                  ))}
+                  <label className="accent-native" title="Custom accent">
+                    <input
+                      type="color"
+                      value={accent}
+                      aria-label="Custom accent color"
+                      onChange={(event) => setAccent(event.target.value)}
+                    />
+                  </label>
+                </div>
+              </div>
+              <div
+                className={dragOver ? 'stage is-dropping' : 'stage'}
+                ref={stageRef}
+                onDragOver={(event: DragEvent) => {
+                  if (![...event.dataTransfer.items].some((item) => item.kind === 'file')) return
+                  event.preventDefault()
+                  setDragOver(true)
+                }}
+                onDragLeave={() => setDragOver(false)}
+                onDrop={(event: DragEvent) => {
+                  event.preventDefault()
+                  setDragOver(false)
+                  adoptImage(event.dataTransfer.files?.[0])
+                }}
+              >
+                {StageView ? (
+                  <StageView key={`${open.id}-${stageKey}-${customSrc ?? 'default'}`} {...(customSrc ? { src: customSrc } : {})} />
+                ) : null}
               </div>
             </div>
 
@@ -603,7 +885,7 @@ export function Studio() {
                         <span>Cursor · Codex · Antigravity · Claude Code</span>
                         <CopyButton text="npx github:anwesh-personal/motion-studio init-agent --target all" idle="Copy" done="Copied" quiet />
                       </div>
-                      <pre className="code-box compact">{`# Teach your AI IDE all 72 effects + rules:\nnpx github:anwesh-personal/motion-studio init-agent --target all\n\n# Then ask your agent:\n"Add ${open.name} to my hero section using /hero.jpg"`}</pre>
+                      <pre className="code-box compact">{`# Teach your AI IDE all ${effects.length} effects + rules:\nnpx github:anwesh-personal/motion-studio init-agent --target all\n\n# Then ask your agent:\n"Add ${open.name} to my hero section using /hero.jpg"`}</pre>
                     </div>
                   </div>
                   <div className="wb-block">
@@ -663,6 +945,59 @@ export function Studio() {
         </footer>
       </div>
 
+      {paletteOpen ? (
+        <div className="cmdk-backdrop" onMouseDown={() => setPaletteOpen(false)}>
+          <div
+            className="cmdk"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Search effects"
+            onMouseDown={(event) => event.stopPropagation()}
+          >
+            <input
+              ref={paletteInputRef}
+              className="cmdk-input"
+              value={paletteQuery}
+              placeholder={`Search ${effects.length} effects`}
+              aria-label="Search effects"
+              onChange={(event) => setPaletteQuery(event.target.value)}
+            />
+            <div className="cmdk-list" role="listbox" aria-label="Matching effects">
+              {paletteHits.length === 0 ? <p className="cmdk-empty">No effects match that search.</p> : null}
+              {paletteHits.map((effect, hitIndex) => {
+                const index = effects.findIndex((item) => item.id === effect.id)
+                const active = hitIndex === paletteCursor
+                return (
+                  <button
+                    key={effect.id}
+                    id={active ? 'cmdk-active' : undefined}
+                    type="button"
+                    role="option"
+                    aria-selected={active}
+                    className={active ? 'cmdk-row active' : 'cmdk-row'}
+                    onMouseEnter={() => setPaletteIndex(hitIndex)}
+                    onClick={() => {
+                      choose(effect.id)
+                      setPaletteOpen(false)
+                    }}
+                  >
+                    <img src={imageFor(effect.id)} alt="" />
+                    <span className="idx">{String(index + 1).padStart(2, '0')}</span>
+                    <span className="cmdk-copy">
+                      <strong>
+                        {effect.name}
+                        {effect.premium ? <i className="premium">Premium</i> : null}
+                      </strong>
+                      <em>{effect.drivers.map((item) => driverLabel[item]).join(' · ')}</em>
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        </div>
+      ) : null}
+
       <dialog ref={dialogRef} aria-labelledby="add-title">
         <h2 id="add-title">Add an effect</h2>
         <p>One folder, one registration line in the catalog, one prompt sentence. The sidebar index, dashboard, cards, standalone bundler, and CLI all pick it up automatically.</p>
@@ -703,7 +1038,11 @@ export function Studio() {
               <code>{shareUrls.deepLink}</code>
             </div>
             <div className="share-actions">
-              <button type="button" className="solid" onClick={() => void downloadSocialCard(shareEffect)}>
+              <button
+                type="button"
+                className="solid"
+                onClick={() => void downloadSocialCard(shareEffect, { src: customSrc, accent })}
+              >
                 Download PNG Card
               </button>
               <CopyButton text={shareUrls.deepLink} idle="Copy Link" done="Copied" />
