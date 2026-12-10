@@ -1,13 +1,24 @@
 import { useEffect, useRef } from 'react'
 import type { EffectDefinition } from '../../types'
 import { paintPortrait } from '../../lib/artwork'
-import { useLoadedImage } from '../../lib/image'
+import { drawContain, useLoadedImage } from '../../lib/image'
 import { effectArt } from '../../lib/photos'
 import { PictureStatus, useElementSize } from '../../lib/scroll'
 
-type Particle = { x: number; y: number; z: number; r: number; g: number; b: number; ox: number; oy: number }
+type Particle = {
+  x: number
+  y: number
+  z: number
+  r: number
+  g: number
+  b: number
+  ox: number
+  oy: number
+  vx: number
+  vy: number
+}
 
-/** A picture becomes a depth cloud that makes way for the pointer. */
+/** A portrait becomes thousands of luminous depth particles that part for the pointer and scatter on click. */
 export function ParticlePortrait({
   src = effectArt('particle-portrait'),
   paint = paintPortrait,
@@ -37,11 +48,13 @@ export function ParticlePortrait({
     const ctx = sample.getContext('2d', { willReadFrequently: true })
     if (!ctx) return
     try {
-      if (loaded.image) ctx.drawImage(loaded.image, 0, 0, w, h)
+      ctx.fillStyle = '#0a0a0c'
+      ctx.fillRect(0, 0, w, h)
+      if (loaded.image) drawContain(ctx, loaded.image, w, h, Math.round(Math.min(w, h) * 0.04))
       else paint(ctx, w, h)
       const data = ctx.getImageData(0, 0, w, h).data
       const next: Particle[] = []
-      const step = Math.max(4, Math.round(Math.min(w, h) / 110))
+      const step = Math.max(4, Math.round(Math.min(w, h) / 130))
       for (let y = 0; y < h; y += step) {
         for (let x = 0; x < w; x += step) {
           const i = (y * w + x) * 4
@@ -50,8 +63,8 @@ export function ParticlePortrait({
           const b = data[i + 2]
           const a = data[i + 3]
           const lum = (r * 0.299 + g * 0.587 + b * 0.114) / 255
-          if (a < 20 || lum < 0.14) continue
-          next.push({ x, y, z: lum, r, g, b, ox: 0, oy: 0 })
+          if (a < 20 || lum < 0.09) continue
+          next.push({ x, y, z: lum, r, g, b, ox: 0, oy: 0, vx: 0, vy: 0 })
         }
       }
       particles.current = next
@@ -78,28 +91,37 @@ export function ParticlePortrait({
       }
       const ctx = canvas.getContext('2d')
       if (!ctx) return
-      ctx.clearRect(0, 0, w, h)
-      ctx.fillStyle = '#141210'
+      ctx.fillStyle = '#09090b'
       ctx.fillRect(0, 0, w, h)
+
       const px = pointer.current.active ? pointer.current.x * w : w * 0.5
       const py = pointer.current.active ? pointer.current.y * h : h * 0.5
-      const tiltX = (pointer.current.x - 0.5) * 28
-      const tiltY = (pointer.current.y - 0.5) * 20
-      for (const particle of particles.current) {
-        const dx = particle.x - px
-        const dy = particle.y - py
+      const tiltX = (pointer.current.x - 0.5) * 34
+      const tiltY = (pointer.current.y - 0.5) * 24
+      const reach = Math.max(90, w * 0.17)
+
+      for (const p of particles.current) {
+        const dx = p.x - px
+        const dy = p.y - py
         const dist = Math.hypot(dx, dy) || 1
-        const reach = Math.max(80, w * 0.16)
-        const force = dist < reach ? (1 - dist / reach) ** 2 : 0
-        const aimX = (dx / dist) * force * 42
-        const aimY = (dy / dist) * force * 42
-        particle.ox += (aimX - particle.ox) * 0.16
-        particle.oy += (aimY - particle.oy) * 0.16
-        const depth = (particle.z - 0.5) * 36
-        const x = particle.x + particle.ox + tiltX * particle.z
-        const y = particle.y + particle.oy + tiltY * particle.z - depth * 0.15
-        ctx.fillStyle = `rgb(${particle.r}, ${particle.g}, ${particle.b})`
-        ctx.fillRect(x, y, Math.max(1.4, 2.2 + depth * 0.02), Math.max(1.4, 2.2 + depth * 0.02))
+        if (pointer.current.active && dist < reach) {
+          const force = ((1 - dist / reach) ** 2) * 8.5
+          p.vx += (dx / dist) * force
+          p.vy += (dy / dist) * force
+        }
+        // Spring return
+        p.vx += -p.ox * 0.08
+        p.vy += -p.oy * 0.08
+        p.vx *= 0.82
+        p.vy *= 0.82
+        p.ox += p.vx
+        p.oy += p.vy
+
+        const x = p.x + p.ox + tiltX * p.z
+        const y = p.y + p.oy + tiltY * p.z
+        const dot = Math.max(1.5, 1.4 + p.z * 2.2)
+        ctx.fillStyle = `rgb(${p.r}, ${p.g}, ${p.b})`
+        ctx.fillRect(x, y, dot, dot)
       }
       frame = requestAnimationFrame(draw)
     }
@@ -107,11 +129,21 @@ export function ParticlePortrait({
     return () => cancelAnimationFrame(frame)
   }, [size.height, size.width])
 
+  function burst() {
+    for (const p of particles.current) {
+      const a = Math.random() * Math.PI * 2
+      const speed = 12 + Math.random() * 28
+      p.vx += Math.cos(a) * speed
+      p.vy += Math.sin(a) * speed
+    }
+  }
+
   return (
     <div
       ref={hostRef}
       className={className}
-      style={{ position: 'relative', width: '100%', height: '100%', minHeight: 480, background: '#141210' }}
+      onClick={burst}
+      style={{ position: 'relative', width: '100%', height: '100%', minHeight: 480, background: '#09090b', cursor: 'pointer' }}
       onPointerMove={(event) => {
         const rect = event.currentTarget.getBoundingClientRect()
         pointer.current = {
@@ -128,8 +160,24 @@ export function ParticlePortrait({
     >
       <canvas ref={canvasRef} style={{ width: '100%', height: '100%', display: 'block' }} aria-label="Particle portrait" />
       {src && loaded.status !== 'ready' ? <PictureStatus status={loaded.status === 'failed' ? 'failed' : 'loading'} /> : null}
-      <div style={{ position: 'absolute', left: 16, bottom: 16, color: '#f4f1ea', font: '500 12px ui-sans-serif, system-ui, sans-serif', letterSpacing: '0.14em', textTransform: 'uppercase' }}>
-        Move
+      <div
+        style={{
+          position: 'absolute',
+          left: 16,
+          bottom: 16,
+          background: 'rgba(8, 10, 14, 0.65)',
+          backdropFilter: 'blur(8px)',
+          border: '1px solid rgba(244,241,234,0.14)',
+          borderRadius: 999,
+          padding: '6px 12px',
+          color: '#f4f1ea',
+          font: '500 11px Outfit, system-ui, sans-serif',
+          letterSpacing: '0.12em',
+          textTransform: 'uppercase',
+          pointerEvents: 'none',
+        }}
+      >
+        Move to part · Click to burst
       </div>
     </div>
   )
@@ -138,7 +186,7 @@ export function ParticlePortrait({
 export const particlePortrait: EffectDefinition = {
   id: 'particle-portrait',
   name: 'Particle portrait',
-  summary: 'A picture becomes points in depth that move aside for the pointer.',
+  summary: 'Your photograph becomes a depth cloud of spring-loaded particles that part for the pointer and burst on click.',
   drivers: ['pointer'],
   componentName: 'ParticlePortrait',
   Component: ParticlePortrait,

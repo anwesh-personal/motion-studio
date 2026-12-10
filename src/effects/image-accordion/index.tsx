@@ -11,14 +11,14 @@ export type AccordionPanel = {
 
 const frame = effectArt('image-accordion')
 const samplePanels: AccordionPanel[] = [
-  { id: 'left', title: 'Left', caption: 'Frame', background: `left center / cover url(${frame})` },
-  { id: 'mid-left', title: 'Near', caption: 'Frame', background: `30% center / cover url(${frame})` },
-  { id: 'center', title: 'Center', caption: 'Frame', background: `center / cover url(${frame})` },
-  { id: 'mid-right', title: 'Far', caption: 'Frame', background: `70% center / cover url(${frame})` },
-  { id: 'right', title: 'Right', caption: 'Frame', background: `right center / cover url(${frame})` },
+  { id: 'left', title: 'Dawn', caption: 'Frame 01', background: `10% center / cover url(${frame})` },
+  { id: 'mid-left', title: 'Ridge', caption: 'Frame 02', background: `30% center / cover url(${frame})` },
+  { id: 'center', title: 'Crest', caption: 'Frame 03', background: `50% center / cover url(${frame})` },
+  { id: 'mid-right', title: 'Vale', caption: 'Frame 04', background: `70% center / cover url(${frame})` },
+  { id: 'right', title: 'Dusk', caption: 'Frame 05', background: `90% center / cover url(${frame})` },
 ]
 
-/** Hover or focus a frame and it opens while the others squeeze shut. */
+/** Hover or click a frame to expand it fluidly while neighboring panels compress with smooth darkening vignettes. */
 export function ImageAccordion({
   panels = samplePanels,
   className,
@@ -26,44 +26,56 @@ export function ImageAccordion({
   panels?: AccordionPanel[]
   className?: string
 }) {
-  const [open, setOpen] = useState<string | null>(null)
+  const [open, setOpen] = useState<string | null>(panels[2]?.id ?? null)
+  const [locked, setLocked] = useState<string | null>(null)
+  const current = open ?? locked
 
   return (
     <div
       className={className}
-      onMouseLeave={() => setOpen(null)}
-      style={{ display: 'flex', gap: 8, width: '100%', height: '100%', minHeight: 480, padding: 12, boxSizing: 'border-box', background: '#0c0c0b' }}
+      onMouseLeave={() => setOpen(locked)}
+      style={{ display: 'flex', gap: 10, width: '100%', height: '100%', minHeight: 480, padding: 14, boxSizing: 'border-box', background: '#07080c' }}
     >
-      {panels.map((panel) => {
-        const active = open === panel.id
+      {panels.map((panel, index) => {
+        const active = current === panel.id
         return (
           <button
             key={panel.id}
             type="button"
             onMouseEnter={() => setOpen(panel.id)}
             onFocus={() => setOpen(panel.id)}
+            onClick={() => setLocked((prev) => (prev === panel.id ? null : panel.id))}
             aria-expanded={active}
             style={{
-              flex: active ? 4.2 : open ? 0.72 : 1,
+              flex: active ? 4.8 : current ? 0.68 : 1,
               minWidth: 0,
-              border: 0,
+              border: active ? '1px solid rgba(231, 255, 106, 0.5)' : '1px solid rgba(255, 255, 255, 0.14)',
               padding: 0,
-              borderRadius: 16,
+              borderRadius: 18,
               overflow: 'hidden',
               cursor: 'pointer',
               position: 'relative',
               color: '#f4f1ea',
               background: panel.background,
-              transition: 'flex 480ms cubic-bezier(0.22, 1, 0.36, 1)',
+              filter: active ? 'brightness(1) saturate(1.12)' : 'brightness(0.55) saturate(0.75)',
+              transition:
+                'flex 540ms cubic-bezier(0.22, 1, 0.36, 1), filter 420ms ease, border-color 320ms ease',
               textAlign: 'left',
             }}
           >
             <span
               style={{
                 position: 'absolute',
-                left: 16,
-                bottom: 16,
-                right: 16,
+                inset: 0,
+                background: 'linear-gradient(180deg, transparent 42%, rgba(7, 8, 12, 0.88) 100%)',
+              }}
+            />
+            <span
+              style={{
+                position: 'absolute',
+                left: 18,
+                bottom: 18,
+                right: 18,
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 4,
@@ -71,8 +83,17 @@ export function ImageAccordion({
                 transform: active ? 'none' : 'rotate(180deg)',
               }}
             >
-              <span style={{ fontFamily: 'Iowan Old Style, Palatino, Georgia, serif', fontSize: active ? 36 : 20 }}>{panel.title}</span>
-              {active ? <span style={{ font: '500 12px ui-sans-serif, system-ui, sans-serif', letterSpacing: '0.12em', textTransform: 'uppercase' }}>{panel.caption}</span> : null}
+              <span style={{ font: '600 10px ui-monospace, monospace', letterSpacing: '0.16em', color: '#e7ff6a' }}>
+                0{index + 1}
+              </span>
+              <span style={{ fontFamily: 'Fraunces, Georgia, serif', fontSize: active ? 38 : 20, lineHeight: 1 }}>
+                {panel.title}
+              </span>
+              {active ? (
+                <span style={{ font: '500 11px Outfit, sans-serif', letterSpacing: '0.14em', textTransform: 'uppercase', color: 'rgba(244,241,234,0.75)' }}>
+                  {panel.caption}{locked === panel.id ? ' · Locked' : ''}
+                </span>
+              ) : null}
             </span>
           </button>
         )
@@ -84,8 +105,8 @@ export function ImageAccordion({
 export const imageAccordion: EffectDefinition = {
   id: 'image-accordion',
   name: 'Image accordion',
-  summary: 'Hover a frame and it opens. The others squeeze shut.',
-  drivers: ['hover'],
+  summary: 'Hover a panel to expand it cleanly while neighbors compress; click to lock a frame open.',
+  drivers: ['hover', 'pointer'],
   componentName: 'ImageAccordion',
   Component: ImageAccordion,
 }

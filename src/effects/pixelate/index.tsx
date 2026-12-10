@@ -1,61 +1,123 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import type { EffectDefinition } from '../../types'
-import { paintRidge } from '../../lib/artwork'
-import { useLoadedImage } from '../../lib/image'
+import { drawCover, useLoadedImage } from '../../lib/image'
 import { effectArt } from '../../lib/photos'
+import { PictureStatus, useAnimationFrame, useElementSize } from '../../lib/scroll'
 
-/** The picture breaks into big blocks, then sharpens. */
+const levels = [32, 18, 10, 5, 1]
+
+/** Pixelated artwork with a live sharp pointer loupe; click to step the global pixel resolution up or down. */
 export function Pixelate({ src = effectArt('pixelate'), className }: { src?: string; className?: string }) {
+  const hostRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const [block, setBlock] = useState(28)
+  const [levelIdx, setLevelIdx] = useState(0)
+  const blockTarget = useRef(levels[0])
+  blockTarget.current = levels[levelIdx]
+  const currentBlock = useRef(levels[0])
+  const pointer = useRef({ x: 0.5, y: 0.5, active: false })
+  const size = useElementSize(hostRef)
   const loaded = useLoadedImage(src)
 
-  useEffect(() => {
+  useAnimationFrame(() => {
     const canvas = canvasRef.current
-    if (!canvas || (src && loaded.status !== 'ready')) return
-    const w = 640
-    const h = 400
-    canvas.width = w
-    canvas.height = h
-    const source = document.createElement('canvas')
-    source.width = w
-    source.height = h
-    const sourceCtx = source.getContext('2d')
+    const image = loaded.image
+    if (!canvas || !image || size.width < 2 || size.height < 2) return
+    const w = Math.min(820, Math.round(size.width))
+    const h = Math.min(540, Math.round(size.height))
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w
+      canvas.height = h
+    }
     const ctx = canvas.getContext('2d')
-    if (!sourceCtx || !ctx) return
-    if (loaded.image) sourceCtx.drawImage(loaded.image, 0, 0, w, h)
-    else paintRidge(sourceCtx, w, h, 0, 'color')
-    const size = Math.max(1, Math.round(block))
-    const smallW = Math.max(1, Math.round(w / size))
-    const smallH = Math.max(1, Math.round(h / size))
-    const tiny = document.createElement('canvas')
-    tiny.width = smallW
-    tiny.height = smallH
-    const tinyCtx = tiny.getContext('2d')
-    if (!tinyCtx) return
-    tinyCtx.imageSmoothingEnabled = false
-    tinyCtx.drawImage(source, 0, 0, smallW, smallH)
-    ctx.imageSmoothingEnabled = false
-    ctx.drawImage(tiny, 0, 0, smallW, smallH, 0, 0, w, h)
-  }, [block, loaded.image, loaded.status, src])
+    if (!ctx) return
+
+    currentBlock.current += (blockTarget.current - currentBlock.current) * 0.15
+    const b = Math.max(1, Math.round(currentBlock.current))
+
+    if (b <= 1) {
+      ctx.imageSmoothingEnabled = true
+      drawCover(ctx, image, w, h)
+    } else {
+      const sw = Math.max(1, Math.round(w / b))
+      const sh = Math.max(1, Math.round(h / b))
+      const tiny = document.createElement('canvas')
+      tiny.width = sw
+      tiny.height = sh
+      const tctx = tiny.getContext('2d')
+      if (!tctx) return
+      drawCover(tctx, image, sw, sh)
+      ctx.imageSmoothingEnabled = false
+      ctx.drawImage(tiny, 0, 0, sw, sh, 0, 0, w, h)
+    }
+
+    // Live sharp focus loupe around pointer
+    if (pointer.current.active && b > 1) {
+      const lx = pointer.current.x * w
+      const ly = pointer.current.y * h
+      const r = Math.min(w, h) * 0.22
+      ctx.save()
+      ctx.beginPath()
+      ctx.arc(lx, ly, r, 0, Math.PI * 2)
+      ctx.clip()
+      ctx.imageSmoothingEnabled = true
+      drawCover(ctx, image, w, h)
+      ctx.restore()
+
+      ctx.strokeStyle = 'rgba(231, 255, 106, 0.85)'
+      ctx.lineWidth = 2
+      ctx.beginPath()
+      ctx.arc(lx, ly, r, 0, Math.PI * 2)
+      ctx.stroke()
+    }
+  })
 
   return (
-    <button
-      type="button"
+    <div
+      ref={hostRef}
       className={className}
-      onClick={() => setBlock((value) => (value <= 2 ? 36 : Math.max(1, Math.round(value / 2))))}
-      style={{ display: 'block', width: '100%', height: '100%', minHeight: 480, padding: 0, border: 0, background: '#12110f', position: 'relative', cursor: 'pointer' }}
+      onClick={() => setLevelIdx((v) => (v + 1) % levels.length)}
+      onPointerMove={(event) => {
+        const rect = event.currentTarget.getBoundingClientRect()
+        pointer.current = {
+          x: (event.clientX - rect.left) / rect.width,
+          y: (event.clientY - rect.top) / rect.height,
+          active: true,
+        }
+      }}
+      onPointerLeave={() => {
+        pointer.current.active = false
+      }}
+      style={{ position: 'relative', width: '100%', height: '100%', minHeight: 480, background: '#090a0d', overflow: 'hidden', cursor: 'pointer' }}
     >
       <canvas ref={canvasRef} aria-label="Pixelated picture" style={{ width: '100%', height: '100%', display: 'block', objectFit: 'cover' }} />
-      <span style={{ position: 'absolute', left: 16, bottom: 16, color: '#f4f1ea', letterSpacing: '0.14em', textTransform: 'uppercase', font: '500 12px ui-sans-serif, system-ui, sans-serif' }}>Click · blocks {block}</span>
-    </button>
+      {loaded.status !== 'ready' ? <PictureStatus status={loaded.status === 'failed' ? 'failed' : 'loading'} /> : null}
+      <div
+        style={{
+          position: 'absolute',
+          left: 16,
+          bottom: 16,
+          background: 'rgba(8, 10, 14, 0.75)',
+          backdropFilter: 'blur(8px)',
+          border: '1px solid rgba(244,241,234,0.16)',
+          borderRadius: 999,
+          padding: '6px 12px',
+          color: '#f4f1ea',
+          font: '500 11px Outfit, sans-serif',
+          letterSpacing: '0.12em',
+          textTransform: 'uppercase',
+          pointerEvents: 'none',
+        }}
+      >
+        Hover for sharp loupe · Click to step blocks ({levels[levelIdx]}px)
+      </div>
+    </div>
   )
 }
 
 export const pixelate: EffectDefinition = {
   id: 'pixelate',
   name: 'Pixelate',
-  summary: 'The picture breaks into big blocks, then sharpens when you click.',
+  summary: 'Hover to inspect full sharpness through a clarity loupe; click to smoothly step the pixel block size.',
   drivers: ['pointer'],
   componentName: 'Pixelate',
   Component: Pixelate,

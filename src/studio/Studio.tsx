@@ -17,12 +17,12 @@ function CopyButton({ text, idle, done, quiet = false }: { text: string; idle: s
     } catch {
       setState('failed')
     }
-    window.setTimeout(() => setState('idle'), 1200)
+    window.setTimeout(() => setState('idle'), 1400)
   }
 
-  const label = state === 'copied' ? done : state === 'failed' ? 'Copy failed' : idle
+  const label = state === 'copied' ? done : state === 'failed' ? 'Failed' : idle
   return (
-    <button type="button" className={quiet ? 'ghost' : 'solid'} onClick={copy}>
+    <button type="button" className={quiet ? 'ghost small' : 'solid'} onClick={copy}>
       {label}
     </button>
   )
@@ -30,11 +30,13 @@ function CopyButton({ text, idle, done, quiet = false }: { text: string; idle: s
 
 export function Studio() {
   const [query, setQuery] = useState('')
-  const [driver, setDriver] = useState<EffectDriver | 'all'>('all')
-  const [openId, setOpenId] = useState<string | null>(effects[0]?.id ?? null)
+  const [driver, setDriver] = useState<EffectDriver | 'all' | 'premium'>('all')
+  const [openId, setOpenId] = useState<string>(effects[0]?.id ?? '')
   const [cards, setCards] = useState(true)
-  const [rail, setRail] = useState(true)
+  const [rail, setRail] = useState(() => (typeof window !== 'undefined' ? window.innerWidth >= 960 : true))
   const [reduced, setReduced] = useState(false)
+  const [stageKey, setStageKey] = useState(0)
+  const [showPrompt, setShowPrompt] = useState(false)
   const dialogRef = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
@@ -48,38 +50,66 @@ export function Studio() {
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase()
     return effects.filter((effect) => {
-      const matchesDriver = driver === 'all' || effect.drivers.includes(driver)
-      const hay = `${effect.name} ${effect.summary}`.toLowerCase()
+      const matchesDriver =
+        driver === 'all' ? true : driver === 'premium' ? Boolean(effect.premium) : effect.drivers.includes(driver)
+      const hay = `${effect.name} ${effect.summary} ${effect.id}`.toLowerCase()
       return matchesDriver && (needle.length === 0 || hay.includes(needle))
     })
   }, [driver, query])
 
-  const open = effects.find((effect) => effect.id === openId) ?? effects[0]
+  const openIndex = Math.max(0, effects.findIndex((effect) => effect.id === openId))
+  const open = effects[openIndex] ?? effects[0]
   const View = open?.Component
   const prompt = open ? aiPrompt(open) : ''
 
   function choose(id: string) {
     setOpenId(id)
     setCards(false)
+    setStageKey((k) => k + 1)
+    if (window.innerWidth < 960) setRail(false)
   }
+
+  function step(delta: number) {
+    const next = effects[(openIndex + delta + effects.length) % effects.length]
+    if (next) choose(next.id)
+  }
+
+  useEffect(() => {
+    if (cards) return
+    const onKey = (event: KeyboardEvent) => {
+      const tag = (event.target as HTMLElement | null)?.tagName
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return
+      if (event.key === 'ArrowRight') step(1)
+      if (event.key === 'ArrowLeft') step(-1)
+      if (event.key === 'Escape') setCards(true)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
 
   return (
     <div className={rail ? 'shell' : 'shell rail-closed'}>
-      <aside className="rail" aria-label="Effects" hidden={!rail}>
-        <div className="rail-head">Index</div>
+      {rail ? <div className="scrim" aria-hidden="true" onClick={() => setRail(false)} /> : null}
+      <aside className="rail" aria-label="Effects index" hidden={!rail}>
+        <div className="rail-head">
+          <span>Index · {effects.length}</span>
+          <button type="button" className="rail-close" onClick={() => setRail(false)} aria-label="Close index">
+            ×
+          </button>
+        </div>
         <div className="rail-list">
           {effects.map((effect, index) => (
             <button
               key={effect.id}
               type="button"
-              aria-current={effect.id === open?.id ? 'true' : undefined}
+              aria-current={effect.id === open?.id && !cards ? 'true' : undefined}
               onClick={() => choose(effect.id)}
             >
-              <span>{String(index + 1).padStart(2, '0')}</span>
+              <span className="idx">{String(index + 1).padStart(2, '0')}</span>
               <span>
                 <strong>
                   {effect.name}
-                  {effect.premium ? <i className="premium">Premium</i> : null}
+                  {effect.premium ? <i className="premium">Pro</i> : null}
                 </strong>
                 <em>{effect.drivers.map((item) => driverLabel[item]).join(' · ')}</em>
               </span>
@@ -91,25 +121,27 @@ export function Studio() {
       <div className="main">
         <header className="top">
           <div className="top-left">
-            <button type="button" className="ghost icon" aria-pressed={rail} onClick={() => setRail((value) => !value)}>
-              {rail ? 'Hide index' : 'Show index'}
+            <button type="button" className="ghost" aria-pressed={rail} onClick={() => setRail((value) => !value)}>
+              {rail ? 'Hide index' : 'Index'}
             </button>
-            <a className="brand" href="https://www.anwe.sh">
+            <a className="brand" href="https://www.anwe.sh" target="_blank" rel="noreferrer">
               Anwesh Rath
               <span>anwe.sh</span>
             </a>
           </div>
           <div className="title-block">
             <h1>Motion Studio</h1>
-            <p>{effects.length} effects. Copy a prompt. Paste it into any project.</p>
+            <p>{effects.length} interactive web effects · Copy standalone IDE prompts</p>
           </div>
           <div className="top-actions">
-            <button type="button" className="ghost" aria-pressed={cards} onClick={() => setCards(true)}>
-              Cards
-            </button>
-            <button type="button" className="ghost" aria-pressed={!cards} onClick={() => setCards(false)}>
-              Effect
-            </button>
+            <div className="seg" role="group" aria-label="View mode">
+              <button type="button" aria-pressed={cards} onClick={() => setCards(true)}>
+                Cards
+              </button>
+              <button type="button" aria-pressed={!cards} onClick={() => setCards(false)}>
+                Stage
+              </button>
+            </div>
             <button type="button" className="ghost" onClick={() => dialogRef.current?.showModal()}>
               Add
             </button>
@@ -119,12 +151,21 @@ export function Studio() {
         {cards ? (
           <div className="board">
             <div className="filters">
-              <label>
-                Find
-                <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Name or behaviour" />
+              <label className="search">
+                <span>Search</span>
+                <input
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="Filter 55 effects by name or feel..."
+                />
               </label>
               <div className="chips" role="group" aria-label="Filter by interaction">
-                <button type="button" aria-pressed={driver === 'all'} onClick={() => setDriver('all')}>All</button>
+                <button type="button" aria-pressed={driver === 'all'} onClick={() => setDriver('all')}>
+                  All ({effects.length})
+                </button>
+                <button type="button" className="chip-pro" aria-pressed={driver === 'premium'} onClick={() => setDriver('premium')}>
+                  Premium
+                </button>
                 {drivers.map((item) => (
                   <button key={item} type="button" aria-pressed={driver === item} onClick={() => setDriver(item)}>
                     {driverLabel[item]}
@@ -132,74 +173,95 @@ export function Studio() {
                 ))}
               </div>
             </div>
-            {visible.length === 0 ? <p className="empty">Nothing matches.</p> : null}
+            {visible.length === 0 ? <p className="empty">No effects match that filter.</p> : null}
             <div className="grid">
               {visible.map((effect) => {
                 const index = effects.findIndex((item) => item.id === effect.id)
                 return (
                   <article key={effect.id} className={effect.id === open?.id ? 'card current' : 'card'}>
                     <button type="button" className="card-hit" onClick={() => choose(effect.id)}>
-                      <img src={imageFor(effect.id)} alt="" />
+                      <div className="card-media">
+                        <img src={imageFor(effect.id)} alt="" loading="lazy" />
+                      </div>
                       <span className="card-copy">
-                        <span className="num">{String(index + 1).padStart(2, '0')}</span>
-                        <strong>
-                          {effect.name}
+                        <span className="card-meta">
+                          <span className="num">{String(index + 1).padStart(2, '0')}</span>
                           {effect.premium ? <i className="premium">Premium</i> : null}
-                        </strong>
+                        </span>
+                        <strong>{effect.name}</strong>
                         <em>{effect.summary}</em>
                       </span>
                     </button>
                     <div className="card-foot">
                       <span>{effect.drivers.map((item) => driverLabel[item]).join(' · ')}</span>
-                      <CopyButton text={aiPrompt(effect)} idle="Prompt" done="Copied" quiet />
+                      <CopyButton text={aiPrompt(effect)} idle="Prompt for AI" done="Copied" quiet />
                     </div>
                   </article>
                 )
               })}
             </div>
-            {reduced ? <p className="empty">Reduced motion is on. Idle animation stays still.</p> : null}
+            {reduced ? <p className="empty">Reduced motion is active. Idle loops stay calm.</p> : null}
           </div>
         ) : open && View ? (
           <div className="stage-wrap">
             <div className="stage-bar">
-              <div>
-                <h2>
-                  {open.name}
-                  {open.premium ? <i className="premium">Premium</i> : null}
-                </h2>
-                <p>{open.summary}</p>
+              <div className="stage-title">
+                <span className="num">{String(openIndex + 1).padStart(2, '0')} / {effects.length}</span>
+                <div>
+                  <h2>
+                    {open.name}
+                    {open.premium ? <i className="premium">Premium</i> : null}
+                  </h2>
+                  <p>{open.summary}</p>
+                </div>
               </div>
-              <CopyButton text={prompt} idle="Copy prompt" done="Copied" />
+              <div className="stage-controls">
+                <button type="button" className="ghost" onClick={() => step(-1)} title="Previous effect (Left arrow)">
+                  ← Prev
+                </button>
+                <button type="button" className="ghost" onClick={() => step(1)} title="Next effect (Right arrow)">
+                  Next →
+                </button>
+                <button type="button" className="ghost" onClick={() => setStageKey((k) => k + 1)}>
+                  Replay
+                </button>
+                <button type="button" className="ghost" aria-pressed={showPrompt} onClick={() => setShowPrompt((v) => !v)}>
+                  {showPrompt ? 'Hide prompt' : 'View prompt'}
+                </button>
+                <CopyButton text={prompt} idle="Copy AI prompt" done="Copied!" />
+              </div>
             </div>
             <div className="stage">
-              <View />
+              <View key={`${open.id}-${stageKey}`} />
             </div>
-            <pre className="prompt">{prompt}</pre>
+            {showPrompt ? <pre className="prompt">{prompt}</pre> : null}
           </div>
         ) : null}
+
         <footer className="foot">
           <div>
             <strong>Anwesh Rath</strong>
-            <span>Motion Studio</span>
+            <span>Motion Studio · Modular web-effect library</span>
           </div>
-          <nav aria-label="Anwesh Rath">
-            <a href="https://www.anwe.sh">anwe.sh</a>
-            <a href="https://github.com/anweshrath">GitHub</a>
-            <a href="https://www.linkedin.com/in/anweshrath">LinkedIn</a>
-            <a href="https://aistandards.inc">AI Standards</a>
-            <a href="https://aistandards.blog">Blog</a>
+          <nav aria-label="Anwesh Rath links">
+            <a href="https://www.anwe.sh" target="_blank" rel="noreferrer">anwe.sh</a>
+            <a href="https://github.com/anweshrath" target="_blank" rel="noreferrer">GitHub</a>
+            <a href="https://www.linkedin.com/in/anweshrath" target="_blank" rel="noreferrer">LinkedIn</a>
+            <a href="https://aistandards.inc" target="_blank" rel="noreferrer">AI Standards</a>
+            <a href="https://aistandards.blog" target="_blank" rel="noreferrer">Blog</a>
           </nav>
         </footer>
       </div>
 
       <dialog ref={dialogRef} aria-labelledby="add-title">
         <h2 id="add-title">Add an effect</h2>
-        <p>One folder, one line in the catalog, one sentence in the prompt file. The index and the cards both read that catalog.</p>
-        <pre className="prompt">{`1. src/effects/<id>/index.tsx
-2. Append the definition in src/catalog.ts
-3. Add one sentence for that id in src/prompts.ts
+        <p>One folder, one registration line in the catalog, one prompt sentence. Both the sidebar index and the card gallery pick it up automatically.</p>
+        <pre className="prompt">{`1. Create src/effects/<id>/index.tsx
+2. Register it in src/catalog.ts
+3. Add its mechanism line in src/prompts.ts
+4. Place its matching art at public/art/<id>.jpg
 
-The copied prompt must stand alone. It must not tell anyone to import this studio.`}</pre>
+Every prompt must stand alone and never depend on Motion Studio.`}</pre>
         <div className="dialog-actions">
           <button type="button" className="solid" onClick={() => dialogRef.current?.close()}>Close</button>
         </div>

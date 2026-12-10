@@ -1,174 +1,127 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import type { EffectDefinition } from '../../types'
-import { useLoadedImage } from '../../lib/image'
+import { drawCover, useLoadedImage } from '../../lib/image'
 import { effectArt } from '../../lib/photos'
-import { PictureStatus, useElementSize, usePrefersReducedMotion } from '../../lib/scroll'
+import { PictureStatus, useAnimationFrame, useElementSize } from '../../lib/scroll'
 
-const charset = ' .:-=+*#%@'
+const ramp = ' .,:;i1tfLCG08@'
 
-function drawHorse(ctx: CanvasRenderingContext2D, w: number, h: number, time: number) {
-  ctx.fillStyle = '#0b0b0a'
-  ctx.fillRect(0, 0, w, h)
-  ctx.fillStyle = '#f2efe8'
-  const cycle = time / 700
-  const bob = Math.sin(cycle * Math.PI * 2) * h * 0.03
-  const cx = w * 0.48
-  const cy = h * 0.52 + bob
-  ctx.beginPath()
-  ctx.ellipse(cx, cy, w * 0.16, h * 0.12, 0, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.beginPath()
-  ctx.moveTo(cx + w * 0.06, cy)
-  ctx.lineTo(cx + w * 0.16, cy - h * 0.2)
-  ctx.lineTo(cx + w * 0.22, cy - h * 0.16)
-  ctx.lineTo(cx + w * 0.12, cy + h * 0.05)
-  ctx.fill()
-  ctx.beginPath()
-  ctx.ellipse(cx + w * 0.22, cy - h * 0.2, w * 0.07, h * 0.045, -0.3, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.beginPath()
-  ctx.moveTo(cx + w * 0.2, cy - h * 0.24)
-  ctx.lineTo(cx + w * 0.21, cy - h * 0.32)
-  ctx.lineTo(cx + w * 0.25, cy - h * 0.22)
-  ctx.fill()
-  const legs = [
-    { x: -0.1, phase: 0 },
-    { x: -0.02, phase: Math.PI },
-    { x: 0.05, phase: Math.PI * 0.45 },
-    { x: 0.12, phase: Math.PI * 1.45 },
-  ]
-  for (const leg of legs) {
-    const swing = Math.sin(cycle * Math.PI * 2 + leg.phase) * 0.65
-    ctx.save()
-    ctx.translate(cx + w * leg.x, cy + h * 0.08)
-    ctx.rotate(swing)
-    ctx.fillRect(-w * 0.012, 0, w * 0.025, h * 0.22)
-    ctx.restore()
-  }
-  ctx.strokeStyle = '#f2efe8'
-  ctx.lineWidth = Math.max(1, w * 0.018)
-  ctx.beginPath()
-  ctx.moveTo(cx - w * 0.15, cy)
-  ctx.quadraticCurveTo(cx - w * 0.26, cy + Math.sin(cycle * 8) * h * 0.04, cx - w * 0.18, cy + h * 0.16)
-  ctx.stroke()
-  ctx.fillRect(0, h * 0.82, w, 1)
-}
-
-/** Redraw a moving picture as text characters. Pass a video src or a draw function. */
+/** Live animated ASCII renderer sampling the photograph with scanning light waves and pointer ripple. */
 export function AsciiAnimation({
-  src,
-  draw = drawHorse,
-  cols = 96,
-  rows = 40,
+  src = effectArt('ascii-animation'),
+  cols = 92,
+  rows = 42,
   className,
 }: {
   src?: string
-  draw?: (ctx: CanvasRenderingContext2D, w: number, h: number, time: number) => void
   cols?: number
   rows?: number
   className?: string
 }) {
   const hostRef = useRef<HTMLDivElement>(null)
-  const preRef = useRef<HTMLPreElement>(null)
-  const videoRef = useRef<HTMLVideoElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const sampled = useRef<Uint8ClampedArray | null>(null)
+  const pointer = useRef({ x: 0.5, y: 0.5, active: false })
   const size = useElementSize(hostRef)
-  const reduced = usePrefersReducedMotion()
-  const picture = useLoadedImage(effectArt('ascii-animation'))
-  const [videoStatus, setVideoStatus] = useState<'empty' | 'loading' | 'ready' | 'failed'>(src ? 'loading' : 'empty')
+  const loaded = useLoadedImage(src)
 
   useEffect(() => {
-    const video = videoRef.current
-    if (!src || !video) {
-      setVideoStatus('empty')
-      return
-    }
-    setVideoStatus('loading')
-    const onReady = () => setVideoStatus('ready')
-    const onError = () => setVideoStatus('failed')
-    video.addEventListener('loadeddata', onReady)
-    video.addEventListener('error', onError)
-    video.src = src
-    return () => {
-      video.removeEventListener('loadeddata', onReady)
-      video.removeEventListener('error', onError)
-    }
-  }, [src])
-
-  useEffect(() => {
-    const pre = preRef.current
-    if (!pre) return
-    const sample = document.createElement('canvas')
-    sample.width = cols
-    sample.height = rows
-    const ctx = sample.getContext('2d', { willReadFrequently: true })
+    const image = loaded.image
+    if (!image) return
+    const off = document.createElement('canvas')
+    off.width = cols
+    off.height = rows
+    const ctx = off.getContext('2d', { willReadFrequently: true })
     if (!ctx) return
-    let frame = 0
-    const render = (time: number) => {
-      const video = videoRef.current
-      ctx.fillStyle = '#0b0b0a'
-      ctx.fillRect(0, 0, cols, rows)
-      if (src && video && video.readyState >= 2) {
-        ctx.drawImage(video, 0, 0, cols, rows)
-      } else if (picture.image) {
-        ctx.drawImage(picture.image, 0, 0, cols, rows)
-      } else if (!src) {
-        draw(ctx, cols, rows, reduced ? 0 : time)
-      }
-      let text = ''
-      try {
-        const data = ctx.getImageData(0, 0, cols, rows).data
-        for (let y = 0; y < rows; y += 1) {
-          for (let x = 0; x < cols; x += 1) {
-            const i = (y * cols + x) * 4
-            const lum = (data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114) / 255
-            text += charset[Math.min(charset.length - 1, Math.floor(lum * charset.length))]
-          }
-          text += '\n'
-        }
-      } catch {
-        text = 'Image failed to load'
-      }
-      pre.textContent = text
-      if (!reduced) frame = requestAnimationFrame(render)
-    }
-    if (reduced) render(0)
-    else frame = requestAnimationFrame(render)
-    return () => cancelAnimationFrame(frame)
-  }, [cols, draw, picture.image, reduced, rows, src, videoStatus])
+    drawCover(ctx, image, cols, rows)
+    sampled.current = ctx.getImageData(0, 0, cols, rows).data
+  }, [cols, loaded.image, rows])
 
-  const fontSize = size.width > 0 ? Math.min(size.width / (cols * 0.62), size.height / rows) : 12
+  useAnimationFrame((time) => {
+    const canvas = canvasRef.current
+    const data = sampled.current
+    if (!canvas || !data || size.width < 2 || size.height < 2) return
+    const dpr = Math.min(window.devicePixelRatio || 1, 2)
+    const w = Math.round(size.width * dpr)
+    const h = Math.round(size.height * dpr)
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w
+      canvas.height = h
+    }
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+
+    ctx.fillStyle = '#07090b'
+    ctx.fillRect(0, 0, w, h)
+
+    const cellW = w / cols
+    const cellH = h / rows
+    const fontSize = Math.max(8, Math.floor(Math.min(cellW * 1.45, cellH * 1.15)))
+    ctx.font = `600 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`
+    ctx.textBaseline = 'middle'
+    ctx.textAlign = 'center'
+
+    const px = pointer.current.x * cols
+    const py = pointer.current.y * rows
+    const scanY = ((time * 0.018) % (rows + 12)) - 6
+
+    for (let y = 0; y < rows; y += 1) {
+      const scanBoost = Math.max(0, 1 - Math.abs(y - scanY) / 5) * 0.35
+      for (let x = 0; x < cols; x += 1) {
+        const i = (y * cols + x) * 4
+        const r = data[i]
+        const g = data[i + 1]
+        const b = data[i + 2]
+        const baseLum = (r * 0.299 + g * 0.587 + b * 0.114) / 255
+        const dist = pointer.current.active ? Math.hypot(x - px, (y - py) * 1.8) : 99
+        const ripple = pointer.current.active && dist < 14 ? Math.sin(dist * 0.9 - time * 0.014) * (1 - dist / 14) * 0.45 : 0
+        const lum = Math.min(1, Math.max(0, baseLum + scanBoost + ripple))
+        const ch = ramp[Math.min(ramp.length - 1, Math.floor(lum * ramp.length))]
+        if (ch === ' ') continue
+        const accent = scanBoost > 0.14 || Math.abs(ripple) > 0.12
+        ctx.fillStyle = accent ? '#e7ff6a' : `rgb(${Math.min(255, r + 40)}, ${Math.min(255, g + 48)}, ${Math.min(255, b + 35)})`
+        ctx.fillText(ch, (x + 0.5) * cellW, (y + 0.5) * cellH)
+      }
+    }
+  })
 
   return (
     <div
       ref={hostRef}
       className={className}
-      style={{
-        position: 'relative',
-        width: '100%',
-        height: '100%',
-        minHeight: 480,
-        background: '#0b0b0a',
-        color: '#f2efe8',
-        display: 'grid',
-        placeItems: 'center',
-        overflow: 'hidden',
+      onPointerMove={(event) => {
+        const rect = event.currentTarget.getBoundingClientRect()
+        pointer.current = {
+          x: (event.clientX - rect.left) / rect.width,
+          y: (event.clientY - rect.top) / rect.height,
+          active: true,
+        }
       }}
+      onPointerLeave={() => {
+        pointer.current.active = false
+      }}
+      style={{ position: 'relative', width: '100%', height: '100%', minHeight: 480, background: '#07090b', overflow: 'hidden' }}
     >
-      {src ? <video ref={videoRef} muted playsInline loop autoPlay style={{ display: 'none' }} /> : null}
-      {videoStatus === 'failed' ? <PictureStatus status="failed" /> : null}
-      {videoStatus === 'loading' ? <PictureStatus status="loading" /> : null}
-      <pre
-        ref={preRef}
-        aria-label="ASCII animation"
+      <canvas ref={canvasRef} aria-label="ASCII animation" style={{ width: '100%', height: '100%', display: 'block' }} />
+      {loaded.status !== 'ready' ? <PictureStatus status={loaded.status === 'failed' ? 'failed' : 'loading'} /> : null}
+      <div
         style={{
-          margin: 0,
-          fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
-          fontSize,
-          lineHeight: 1,
-          letterSpacing: 0,
-          whiteSpace: 'pre',
+          position: 'absolute',
+          left: 16,
+          bottom: 16,
+          background: 'rgba(8, 10, 14, 0.75)',
+          border: '1px solid rgba(244,241,234,0.14)',
+          borderRadius: 999,
+          padding: '6px 12px',
+          color: '#f4f1ea',
+          font: '500 11px Outfit, sans-serif',
+          letterSpacing: '0.12em',
+          textTransform: 'uppercase',
+          pointerEvents: 'none',
         }}
-      />
+      >
+        Move to ripple live ASCII matrix
+      </div>
     </div>
   )
 }
@@ -176,8 +129,8 @@ export function AsciiAnimation({
 export const asciiAnimation: EffectDefinition = {
   id: 'ascii-animation',
   name: 'ASCII animation',
-  summary: 'A moving picture redrawn with text characters.',
-  drivers: ['time'],
+  summary: 'Color-tinted ASCII glyphs scan across the photograph with a live pointer ripple wave.',
+  drivers: ['time', 'pointer'],
   componentName: 'AsciiAnimation',
   Component: AsciiAnimation,
 }

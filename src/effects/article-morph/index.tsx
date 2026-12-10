@@ -1,66 +1,146 @@
-import { effectArt } from '../../lib/photos'
 import { useRef } from 'react'
 import type { EffectDefinition } from '../../types'
+import { effectArt } from '../../lib/photos'
 import { EffectHint, ScrollScene, useAnimationFrame } from '../../lib/scroll'
 
-type Bit = { x: number; y: number; ox: number; oy: number; color: string }
+const COLS = 6
+const ROWS = 4
 
-const colors = ['#e7d7c4', '#6e322c', '#24343f', '#e2ff57']
+function Morph({ progress, src }: { progress: number; src: string }) {
+  const tilesRef = useRef<(HTMLDivElement | null)[]>([])
+  const pointer = useRef({ x: 0.5, y: 0.5, active: false })
+  const progressRef = useRef(progress)
+  progressRef.current = progress
 
-function Morph({ progress }: { progress: number }) {
-  const canvasRef = useRef<HTMLCanvasElement>(null)
-  const bits = useRef<Bit[]>([])
-  if (!bits.current.length) {
-    for (let i = 0; i < 180; i += 1) {
-      bits.current.push({
-        x: 80 + (i % 18) * 14,
-        y: 40 + Math.floor(i / 18) * 16,
-        ox: 0,
-        oy: 0,
-        color: colors[i % colors.length],
-      })
-    }
-  }
   useAnimationFrame(() => {
-    const canvas = canvasRef.current
-    if (!canvas) return
-    const w = 420
-    const h = 240
-    canvas.width = w
-    canvas.height = h
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
-    ctx.clearRect(0, 0, w, h)
-    const burst = Math.sin(progress * Math.PI)
-    bits.current.forEach((bit, index) => {
-      const angle = index * 0.7
-      const aimX = Math.cos(angle) * burst * 90
-      const aimY = Math.sin(angle) * burst * 50
-      bit.ox += (aimX - bit.ox) * 0.2
-      bit.oy += (aimY - bit.oy) * 0.2
-      ctx.fillStyle = progress > 0.55 ? colors[(index + 1) % colors.length] : bit.color
-      ctx.fillRect(bit.x + bit.ox, bit.y + bit.oy, 10, 12)
+    const p = progressRef.current
+    const burst = Math.sin(p * Math.PI)
+    const alt = p > 0.52
+
+    tilesRef.current.forEach((tile, idx) => {
+      if (!tile) return
+      const c = idx % COLS
+      const r = Math.floor(idx / COLS)
+      const nx = (c + 0.5) / COLS - 0.5
+      const ny = (r + 0.5) / ROWS - 0.5
+      const dist = pointer.current.active
+        ? Math.hypot((c + 0.5) / COLS - pointer.current.x, (r + 0.5) / ROWS - pointer.current.y)
+        : 1
+      const hoverBoost = pointer.current.active && dist < 0.34 ? (1 - dist / 0.34) * 0.55 : 0
+      const energy = Math.min(1, burst + hoverBoost)
+
+      const tx = nx * energy * 180
+      const ty = ny * energy * 120
+      const tz = energy * (120 + ((idx * 37) % 90))
+      const rx = ny * energy * 95
+      const ry = nx * energy * 110 + (alt ? 180 : 0)
+      tile.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, ${tz.toFixed(1)}px) rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg)`
     })
   })
+
   return (
-    <div style={{ width: '100%', height: '100%', display: 'grid', placeItems: 'center', background: `center / cover no-repeat url(${effectArt('article-morph')})` }}>
-      <canvas ref={canvasRef} aria-label="Article morph" style={{ width: 'min(92%, 640px)', height: 'auto' }} />
-      <EffectHint style={{ opacity: progress < 0.08 ? 1 : 0 }}>Scroll</EffectHint>
+    <div
+      onPointerMove={(event) => {
+        const rect = event.currentTarget.getBoundingClientRect()
+        pointer.current = {
+          x: (event.clientX - rect.left) / rect.width,
+          y: (event.clientY - rect.top) / rect.height,
+          active: true,
+        }
+      }}
+      onPointerLeave={() => {
+        pointer.current.active = false
+      }}
+      style={{
+        position: 'relative',
+        width: '100%',
+        height: '100%',
+        display: 'grid',
+        placeItems: 'center',
+        background: '#08090d',
+        overflow: 'hidden',
+        perspective: 1100,
+      }}
+    >
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: `repeat(${COLS}, 1fr)`,
+          gridTemplateRows: `repeat(${ROWS}, 1fr)`,
+          gap: 5,
+          width: 'min(90%, 620px)',
+          height: 360,
+          transformStyle: 'preserve-3d',
+        }}
+      >
+        {Array.from({ length: COLS * ROWS }, (_, idx) => {
+          const c = idx % COLS
+          const r = Math.floor(idx / COLS)
+          const pos = `${(c / (COLS - 1)) * 100}% ${(r / (ROWS - 1)) * 100}%`
+          return (
+            <div
+              key={idx}
+              ref={(el) => {
+                tilesRef.current[idx] = el
+              }}
+              style={{
+                position: 'relative',
+                transformStyle: 'preserve-3d',
+                transition: 'transform 120ms ease-out',
+              }}
+            >
+              <div
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  backfaceVisibility: 'hidden',
+                  borderRadius: 6,
+                  backgroundImage: `url(${src})`,
+                  backgroundSize: `${COLS * 100}% ${ROWS * 100}%`,
+                  backgroundPosition: pos,
+                  border: '1px solid rgba(255,255,255,0.14)',
+                }}
+              />
+              <div
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  backfaceVisibility: 'hidden',
+                  transform: 'rotateY(180deg)',
+                  borderRadius: 6,
+                  backgroundImage: `url(${src})`,
+                  backgroundSize: `${COLS * 100}% ${ROWS * 100}%`,
+                  backgroundPosition: pos,
+                  filter: 'hue-rotate(155deg) contrast(1.2) saturate(1.5)',
+                  border: '1px solid rgba(231,255,106,0.45)',
+                }}
+              />
+            </div>
+          )
+        })}
+      </div>
+      <EffectHint style={{ opacity: progress < 0.08 ? 1 : 0 }}>Scroll to morph · Hover to lift tiles</EffectHint>
     </div>
   )
 }
 
-/** Scroll, and a block of pieces bursts apart, then reforms. */
-export function ArticleMorph({ progress, className }: { progress?: number; className?: string }) {
-  if (typeof progress === 'number') return <div className={className} style={{ height: '100%', minHeight: 480 }}><Morph progress={progress} /></div>
-  return <ScrollScene className={className}>{(value) => <Morph progress={value} />}</ScrollScene>
+/** Scroll to burst the photograph's 24 editorial tiles into 3D space and reform into an alternate grade. */
+export function ArticleMorph({ src = effectArt('article-morph'), progress, className }: { src?: string; progress?: number; className?: string }) {
+  if (typeof progress === 'number') {
+    return (
+      <div className={className} style={{ height: '100%', minHeight: 480 }}>
+        <Morph progress={progress} src={src} />
+      </div>
+    )
+  }
+  return <ScrollScene className={className}>{(value) => <Morph progress={value} src={src} />}</ScrollScene>
 }
 
 export const articleMorph: EffectDefinition = {
   id: 'article-morph',
   name: 'Article morph',
-  summary: 'Scroll, and the pieces burst apart, then reform as the next one.',
-  drivers: ['scroll'],
+  summary: 'Twenty-four photographic tiles burst into 3D space on scroll and reform into an alternate editorial plate.',
+  drivers: ['scroll', 'pointer'],
   componentName: 'ArticleMorph',
   Component: ArticleMorph,
 }

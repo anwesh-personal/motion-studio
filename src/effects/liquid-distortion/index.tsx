@@ -1,7 +1,7 @@
-import { useEffect, useId, useRef } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { EffectDefinition } from '../../types'
 import { paintRidge } from '../../lib/artwork'
-import { useLoadedImage } from '../../lib/image'
+import { drawCover, useLoadedImage } from '../../lib/image'
 import { effectArt } from '../../lib/photos'
 import { EffectHint, PictureStatus, ScrollScene, riseAndSnap, useElementSize } from '../../lib/scroll'
 
@@ -16,13 +16,14 @@ function LiquidFrame({
 }) {
   const hostRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const [hoverEnergy, setHoverEnergy] = useState(0)
   const size = useElementSize(hostRef)
   const loaded = useLoadedImage(src)
   const rawId = useId().replace(/:/g, '')
   const filterId = `liquid-${rawId}`
-  const amount = riseAndSnap(progress)
-  const scale = amount * 78
-  const frequency = 0.006 + amount * 0.02
+  const amount = Math.max(riseAndSnap(progress), hoverEnergy)
+  const scale = amount * 86
+  const frequency = 0.006 + amount * 0.022
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -36,17 +37,27 @@ function LiquidFrame({
     const ctx = canvas.getContext('2d')
     if (!ctx) return
     if (loaded.image) {
-      ctx.drawImage(loaded.image, 0, 0, w, h)
+      drawCover(ctx, loaded.image, w, h)
       return
     }
     ;(paint ?? ((context, width, height) => paintRidge(context, width, height, 1, 'color')))(ctx, w, h)
   }, [loaded.image, loaded.status, paint, size.height, size.width, src])
 
   return (
-    <div ref={hostRef} style={{ position: 'relative', width: '100%', height: '100%', background: '#12110f', overflow: 'hidden' }}>
+    <div
+      ref={hostRef}
+      onPointerMove={(event) => {
+        const rect = event.currentTarget.getBoundingClientRect()
+        const nx = (event.clientX - rect.left) / rect.width - 0.5
+        const ny = (event.clientY - rect.top) / rect.height - 0.5
+        setHoverEnergy(Math.min(0.65, Math.hypot(nx, ny) * 1.15))
+      }}
+      onPointerLeave={() => setHoverEnergy(0)}
+      style={{ position: 'relative', width: '100%', height: '100%', background: '#0b0c0f', overflow: 'hidden' }}
+    >
       <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
         <filter id={filterId} x="-20%" y="-20%" width="140%" height="140%">
-          <feTurbulence type="fractalNoise" baseFrequency={`${frequency} ${frequency * 1.35}`} numOctaves="2" seed="4" result="noise" />
+          <feTurbulence type="fractalNoise" baseFrequency={`${frequency.toFixed(4)} ${(frequency * 1.35).toFixed(4)}`} numOctaves="2" seed="4" result="noise" />
           <feDisplacementMap in="SourceGraphic" in2="noise" scale={scale} xChannelSelector="R" yChannelSelector="G" />
         </filter>
       </svg>
@@ -61,11 +72,12 @@ function LiquidFrame({
               left: 28,
               bottom: 56,
               color: '#f4f1ea',
-              fontFamily: 'Iowan Old Style, Palatino, Georgia, serif',
-              fontSize: 'clamp(42px, 7vw, 92px)',
+              fontFamily: 'Fraunces, Georgia, serif',
+              fontSize: 'clamp(42px, 7vw, 88px)',
               letterSpacing: '-0.04em',
               lineHeight: 0.9,
-              textShadow: '0 10px 30px rgba(0,0,0,0.35)',
+              textShadow: '0 12px 32px rgba(0,0,0,0.55)',
+              pointerEvents: 'none',
             }}
           >
             Melt
@@ -74,12 +86,12 @@ function LiquidFrame({
           </div>
         </div>
       )}
-      <EffectHint style={{ opacity: progress < 0.08 ? 1 : 0 }}>Scroll</EffectHint>
+      <EffectHint style={{ opacity: progress < 0.08 ? 1 : 0 }}>Scroll or sweep pointer</EffectHint>
     </div>
   )
 }
 
-/** Scroll-driven liquid warp that settles sharp again at the end of the track. */
+/** Scroll or sweep the pointer for an organic SVG liquid displacement warp that settles razor sharp. */
 export function LiquidDistortion({
   src = effectArt('liquid-distortion'),
   paint,
@@ -108,8 +120,8 @@ export function LiquidDistortion({
 export const liquidDistortion: EffectDefinition = {
   id: 'liquid-distortion',
   name: 'Liquid distortion',
-  summary: 'Scroll, and the picture ripples and melts, then settles sharp.',
-  drivers: ['scroll'],
+  summary: 'Scroll or sweep the pointer to ripple and melt the photograph through fractal displacement, then settle sharp.',
+  drivers: ['scroll', 'pointer'],
   componentName: 'LiquidDistortion',
   Component: LiquidDistortion,
 }

@@ -1,103 +1,208 @@
-import { effectArt } from '../../lib/photos'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { EffectDefinition } from '../../types'
-import { useAnimationFrame } from '../../lib/scroll'
+import { drawCover, useLoadedImage } from '../../lib/image'
+import { effectArt } from '../../lib/photos'
+import { PictureStatus, useAnimationFrame, useElementSize } from '../../lib/scroll'
 
-type Shard = { x: number; y: number; w: number; h: number; vx: number; vy: number; rot: number; vr: number; ox: number; oy: number; spin: number }
+type Shard = {
+  pts: [number, number][]
+  cx: number
+  cy: number
+  x: number
+  y: number
+  vx: number
+  vy: number
+  rot: number
+  vr: number
+  scale: number
+}
 
-/** Click, and the card cracks into pieces that fly off, then settle back. */
-export function Shatter({ label = '404', className }: { label?: string; className?: string }) {
-  const [shards, setShards] = useState<Shard[] | null>(null)
-  const [gone, setGone] = useState(false)
+/** Click anywhere on the photograph to shatter it into tumbling glass shards radiating from the impact point. */
+export function Shatter({ src = effectArt('shatter'), className }: { src?: string; className?: string }) {
+  const hostRef = useRef<HTMLDivElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const shardsRef = useRef<Shard[] | null>(null)
+  const reassembling = useRef(false)
+  const [cracked, setCracked] = useState(false)
+  const size = useElementSize(hostRef)
+  const loaded = useLoadedImage(src)
 
   useAnimationFrame(() => {
-    setShards((current) => {
-      if (!current) return current
-      const next = current.map((shard) => ({
-        ...shard,
-        ox: shard.ox + shard.vx,
-        oy: shard.oy + shard.vy,
-        spin: shard.spin + shard.vr,
-        vx: shard.vx * 0.96,
-        vy: shard.vy * 0.96 + 0.15,
-        vr: shard.vr * 0.96,
-      }))
-      if (next.every((shard) => Math.hypot(shard.vx, shard.vy) < 0.2)) return current
-      return next
-    })
-  }, Boolean(shards) && !gone)
+    const canvas = canvasRef.current
+    const image = loaded.image
+    if (!canvas || !image || size.width < 2 || size.height < 2) return
+    const dpr = Math.min(window.devicePixelRatio || 1, 2)
+    const w = Math.round(size.width * dpr)
+    const h = Math.round(size.height * dpr)
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w
+      canvas.height = h
+    }
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
 
-  function crack() {
-    if (shards) {
-      setShards(null)
-      setGone(false)
+    ctx.fillStyle = '#07080c'
+    ctx.fillRect(0, 0, w, h)
+
+    const shards = shardsRef.current
+    if (!shards) {
+      drawCover(ctx, image, w, h)
       return
     }
-    const cols = 4
-    const rows = 3
+
+    let settled = true
+    for (const s of shards) {
+      if (reassembling.current) {
+        s.x += (0 - s.x) * 0.16
+        s.y += (0 - s.y) * 0.16
+        s.rot += (0 - s.rot) * 0.16
+        s.scale += (1 - s.scale) * 0.16
+        if (Math.hypot(s.x, s.y) > 0.6 || Math.abs(s.rot) > 0.01) settled = false
+      } else {
+        s.x += s.vx
+        s.y += s.vy
+        s.vy += 0.32 * dpr
+        s.vx *= 0.985
+        s.vy *= 0.985
+        s.rot += s.vr
+        s.vr *= 0.985
+        s.scale = Math.max(0.75, s.scale * 0.996)
+      }
+
+      ctx.save()
+      ctx.translate(s.cx * w + s.x, s.cy * h + s.y)
+      ctx.rotate(s.rot)
+      ctx.scale(s.scale, s.scale)
+      ctx.translate(-s.cx * w, -s.cy * h)
+
+      ctx.beginPath()
+      s.pts.forEach(([px, py], i) => {
+        if (i === 0) ctx.moveTo(px * w, py * h)
+        else ctx.lineTo(px * w, py * h)
+      })
+      ctx.closePath()
+      ctx.save()
+      ctx.clip()
+      drawCover(ctx, image, w, h)
+      ctx.restore()
+
+      // Specular glass edge highlight
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)'
+      ctx.lineWidth = 1.4 * dpr
+      ctx.stroke()
+      ctx.restore()
+    }
+
+    if (reassembling.current && settled) {
+      shardsRef.current = null
+      reassembling.current = false
+      setCracked(false)
+    }
+  })
+
+  function handleClick(event: React.MouseEvent<HTMLDivElement>) {
+    if (shardsRef.current && !reassembling.current) {
+      reassembling.current = true
+      return
+    }
+    const rect = event.currentTarget.getBoundingClientRect()
+    const ix = (event.clientX - rect.left) / rect.width
+    const iy = (event.clientY - rect.top) / rect.height
+
+    // Build a 6×4 jittered grid split into crisp triangular shards
+    const cols = 6
+    const rows = 4
+    const grid: [number, number][][] = []
+    for (let r = 0; r <= rows; r += 1) {
+      const rowPts: [number, number][] = []
+      for (let c = 0; c <= cols; c += 1) {
+        const edge = r === 0 || r === rows || c === 0 || c === cols
+        const jx = edge ? 0 : (Math.random() - 0.5) * 0.08
+        const jy = edge ? 0 : (Math.random() - 0.5) * 0.09
+        rowPts.push([c / cols + jx, r / rows + jy])
+      }
+      grid.push(rowPts)
+    }
+
     const next: Shard[] = []
-    for (let row = 0; row < rows; row += 1) {
-      for (let col = 0; col < cols; col += 1) {
-        const cx = (col + 0.5) / cols - 0.5
-        const cy = (row + 0.5) / rows - 0.5
-        next.push({
-          x: col / cols,
-          y: row / rows,
-          w: 1 / cols,
-          h: 1 / rows,
-          vx: cx * 14,
-          vy: cy * 10 - 4,
-          rot: 0,
-          vr: cx * 8,
-          ox: 0,
-          oy: 0,
-          spin: 0,
-        })
+    const addTri = (a: [number, number], b: [number, number], c: [number, number]) => {
+      const cx = (a[0] + b[0] + c[0]) / 3
+      const cy = (a[1] + b[1] + c[1]) / 3
+      const dx = cx - ix
+      const dy = cy - iy
+      const dist = Math.hypot(dx, dy) || 0.05
+      const impulse = Math.min(26, 6 + 6 / (dist + 0.15))
+      next.push({
+        pts: [a, b, c],
+        cx,
+        cy,
+        x: 0,
+        y: 0,
+        vx: (dx / dist) * impulse + (Math.random() - 0.5) * 4,
+        vy: (dy / dist) * impulse - 4 + (Math.random() - 0.5) * 4,
+        rot: 0,
+        vr: (Math.random() - 0.5) * 0.16,
+        scale: 1,
+      })
+    }
+
+    for (let r = 0; r < rows; r += 1) {
+      for (let c = 0; c < cols; c += 1) {
+        const tl = grid[r][c]
+        const tr = grid[r][c + 1]
+        const bl = grid[r + 1][c]
+        const br = grid[r + 1][c + 1]
+        if ((r + c) % 2 === 0) {
+          addTri(tl, tr, br)
+          addTri(tl, br, bl)
+        } else {
+          addTri(tl, tr, bl)
+          addTri(tr, br, bl)
+        }
       }
     }
-    setShards(next)
-    window.setTimeout(() => setGone(true), 900)
+
+    reassembling.current = false
+    shardsRef.current = next
+    setCracked(true)
   }
 
   return (
-    <div className={className} style={{ position: 'relative', width: '100%', height: '100%', minHeight: 480, background: `center / cover no-repeat url(${effectArt('shatter')})`, display: 'grid', placeItems: 'center' }}>
-      <button type="button" onClick={crack} style={{ position: 'relative', width: 280, height: 180, border: 0, padding: 0, background: 'transparent', cursor: 'pointer' }} aria-label={shards ? 'Reassemble' : 'Shatter'}>
-        {(shards ?? [{ x: 0, y: 0, w: 1, h: 1, ox: 0, oy: 0, spin: 0 }]).map((shard, index) => (
-          <span
-            key={index}
-            style={{
-              position: 'absolute',
-              left: `${shard.x * 100}%`,
-              top: `${shard.y * 100}%`,
-              width: `${shard.w * 100}%`,
-              height: `${shard.h * 100}%`,
-              overflow: 'hidden',
-              transform: `translate(${shard.ox}px, ${shard.oy}px) rotate(${shard.spin}deg)`,
-              borderRadius: shards ? 2 : 16,
-            }}
-          >
-            <span
-              style={{
-                position: 'absolute',
-                left: `${-shard.x * 280}px`,
-                top: `${-shard.y * 180}px`,
-                width: 280,
-                height: 180,
-                borderRadius: 16,
-                background: 'linear-gradient(160deg, #d7e4ff, #8fd3c8 55%, #f3efe6)',
-                color: '#1c2430',
-                display: 'grid',
-                placeItems: 'center',
-                fontFamily: 'Iowan Old Style, Palatino, Georgia, serif',
-                fontSize: 72,
-              }}
-            >
-              {label}
-            </span>
-          </span>
-        ))}
-      </button>
-      <div style={{ position: 'absolute', left: 16, bottom: 16, letterSpacing: '0.14em', textTransform: 'uppercase', font: '500 12px ui-sans-serif, system-ui, sans-serif' }}>{shards ? 'Click to reset' : 'Click'}</div>
+    <div
+      ref={hostRef}
+      className={className}
+      onClick={handleClick}
+      style={{
+        position: 'relative',
+        width: '100%',
+        height: '100%',
+        minHeight: 480,
+        background: '#07080c',
+        overflow: 'hidden',
+        cursor: 'pointer',
+      }}
+    >
+      <canvas ref={canvasRef} aria-label="Shatter" style={{ width: '100%', height: '100%', display: 'block' }} />
+      {loaded.status !== 'ready' ? <PictureStatus status={loaded.status === 'failed' ? 'failed' : 'loading'} /> : null}
+      <div
+        style={{
+          position: 'absolute',
+          left: 16,
+          bottom: 16,
+          background: 'rgba(8, 10, 14, 0.72)',
+          backdropFilter: 'blur(8px)',
+          border: '1px solid rgba(244,241,234,0.16)',
+          borderRadius: 999,
+          padding: '6px 12px',
+          color: '#f4f1ea',
+          font: '500 11px Outfit, sans-serif',
+          letterSpacing: '0.12em',
+          textTransform: 'uppercase',
+          pointerEvents: 'none',
+        }}
+      >
+        {cracked ? 'Click to magnetically reassemble' : 'Click anywhere to shatter'}
+      </div>
     </div>
   )
 }
@@ -105,7 +210,7 @@ export function Shatter({ label = '404', className }: { label?: string; classNam
 export const shatter: EffectDefinition = {
   id: 'shatter',
   name: 'Shatter',
-  summary: 'Click, and the card cracks into pieces that fly off.',
+  summary: 'Click anywhere on the photograph to fracture it into 48 glass shards radiating from the impact point.',
   drivers: ['pointer'],
   componentName: 'Shatter',
   Component: Shatter,
