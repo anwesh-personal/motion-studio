@@ -1,7 +1,8 @@
+import { effectArt } from '../../lib/photos'
 import type { CSSProperties, ReactNode } from 'react'
 import { useRef } from 'react'
 import type { EffectDefinition } from '../../types'
-import { EffectHint, ScrollScene, riseAndSnap, useElementSize } from '../../lib/scroll'
+import { EffectHint, ScrollScene, riseAndSnap, useAnimationFrame, useElementSize } from '../../lib/scroll'
 
 type Vec3 = { x: number; y: number; z: number }
 
@@ -136,12 +137,35 @@ function mix(rest: number, explode: number, amount: number) {
 function Scene({ layers, progress }: { layers: ExplodedLayer[]; progress: number }) {
   const amount = riseAndSnap(progress)
   const frameRef = useRef<HTMLDivElement>(null)
+  const tiltRef = useRef<HTMLDivElement>(null)
+  const aim = useRef({ x: 0, y: 0 })
+  const tilt = useRef({ x: 0, y: 0 })
   const size = useElementSize(frameRef)
   const fit = size.width > 0 ? Math.min(1, Math.max(0.42, (size.width - 36) / 680)) : 1
+  useAnimationFrame(() => {
+    tilt.current.x += (aim.current.x - tilt.current.x) * 0.14
+    tilt.current.y += (aim.current.y - tilt.current.y) * 0.14
+    if (tiltRef.current) {
+      tiltRef.current.style.transform = `rotateX(${(-tilt.current.y * 16).toFixed(2)}deg) rotateY(${(tilt.current.x * 18).toFixed(2)}deg)`
+    }
+  })
   return (
-    <div ref={frameRef} style={{ position: 'relative', width: '100%', height: '100%', background: '#12110f', color: '#f4f1ea' }}>
+    <div
+      ref={frameRef}
+      onPointerMove={(event) => {
+        const rect = event.currentTarget.getBoundingClientRect()
+        aim.current = {
+          x: (event.clientX - rect.left) / rect.width - 0.5,
+          y: (event.clientY - rect.top) / rect.height - 0.5,
+        }
+      }}
+      onPointerLeave={() => {
+        aim.current = { x: 0, y: 0 }
+      }}
+      style={{ position: 'relative', width: '100%', height: '100%', background: `center / cover no-repeat url(${effectArt('exploded-view')})`, color: '#f4f1ea' }}
+    >
       <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', perspective: 900 }}>
-        <div style={{ position: 'relative', width: 280, height: 280, transformStyle: 'preserve-3d' }}>
+        <div ref={tiltRef} style={{ position: 'relative', width: 280, height: 280, transformStyle: 'preserve-3d' }}>
           <div
             style={{
               position: 'absolute',

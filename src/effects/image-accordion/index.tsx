@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { EffectDefinition } from '../../types'
+import { effectArt } from '../../lib/photos'
 
 export type AccordionPanel = {
   id: string
@@ -8,12 +9,13 @@ export type AccordionPanel = {
   background: string
 }
 
+const frame = effectArt('image-accordion')
 const samplePanels: AccordionPanel[] = [
-  { id: 'day', title: 'Day ridge', caption: 'Sample frame', background: 'linear-gradient(180deg, #9eb4c6 0%, #d9c7b0 42%, #3e5564 43%, #24343f 100%)' },
-  { id: 'dusk', title: 'Dusk face', caption: 'Sample frame', background: 'linear-gradient(180deg, #1d2433 0%, #c47a5a 40%, #3d3338 41%, #1c191c 100%)' },
-  { id: 'snow', title: 'Snow line', caption: 'Sample frame', background: 'linear-gradient(180deg, #d7e3ea 0%, #e7eef2 38%, #6d8494 39%, #1e333d 100%)' },
-  { id: 'night', title: 'Night face', caption: 'Sample frame', background: 'linear-gradient(180deg, #12151c 0%, #2a3344 36%, #1a222e 37%, #0e131a 100%)' },
-  { id: 'timber', title: 'Timber', caption: 'Sample frame', background: 'linear-gradient(180deg, #c9b89a 0%, #efe6d4 34%, #3e5a42 35%, #1c2420 100%)' },
+  { id: 'left', title: 'Left', caption: 'Frame', background: `left center / cover url(${frame})` },
+  { id: 'mid-left', title: 'Near', caption: 'Frame', background: `30% center / cover url(${frame})` },
+  { id: 'center', title: 'Center', caption: 'Frame', background: `center / cover url(${frame})` },
+  { id: 'mid-right', title: 'Far', caption: 'Frame', background: `70% center / cover url(${frame})` },
+  { id: 'right', title: 'Right', caption: 'Frame', background: `right center / cover url(${frame})` },
 ]
 
 /** Hover or focus a frame and it opens while the others squeeze shut. */

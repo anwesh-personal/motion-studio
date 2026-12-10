@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { EffectDefinition } from '../../types'
+import { useLoadedImage } from '../../lib/image'
+import { effectArt } from '../../lib/photos'
 import { PictureStatus, useElementSize, usePrefersReducedMotion } from '../../lib/scroll'
 
 const charset = ' .:-=+*#%@'
@@ -71,6 +73,7 @@ export function AsciiAnimation({
   const videoRef = useRef<HTMLVideoElement>(null)
   const size = useElementSize(hostRef)
   const reduced = usePrefersReducedMotion()
+  const picture = useLoadedImage(effectArt('ascii-animation'))
   const [videoStatus, setVideoStatus] = useState<'empty' | 'loading' | 'ready' | 'failed'>(src ? 'loading' : 'empty')
 
   useEffect(() => {
@@ -106,6 +109,8 @@ export function AsciiAnimation({
       ctx.fillRect(0, 0, cols, rows)
       if (src && video && video.readyState >= 2) {
         ctx.drawImage(video, 0, 0, cols, rows)
+      } else if (picture.image) {
+        ctx.drawImage(picture.image, 0, 0, cols, rows)
       } else if (!src) {
         draw(ctx, cols, rows, reduced ? 0 : time)
       }
@@ -129,7 +134,7 @@ export function AsciiAnimation({
     if (reduced) render(0)
     else frame = requestAnimationFrame(render)
     return () => cancelAnimationFrame(frame)
-  }, [cols, draw, reduced, rows, src, videoStatus])
+  }, [cols, draw, picture.image, reduced, rows, src, videoStatus])
 
   const fontSize = size.width > 0 ? Math.min(size.width / (cols * 0.62), size.height / rows) : 12
 

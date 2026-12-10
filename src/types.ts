@@ -11,6 +11,8 @@ export interface EffectDefinition {
   componentName: string
   /** Rendered with no props in the studio. Call sites pass their own props. */
   Component: ComponentType
+  /** The few effects worth leading with. */
+  premium?: boolean
 }
 
 export const driverLabel: Record<EffectDriver, string> = {

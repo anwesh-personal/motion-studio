@@ -15,6 +15,27 @@ export function getScrollParent(node: HTMLElement | null): HTMLElement | null {
   return null
 }
 
+export function useAnimationFrame(callback: (time: number) => void, enabled = true) {
+  const callbackRef = useRef(callback)
+  callbackRef.current = callback
+  const reduced = usePrefersReducedMotion()
+
+  useEffect(() => {
+    if (!enabled) return
+    if (reduced) {
+      callbackRef.current(0)
+      return
+    }
+    let frame = 0
+    const loop = (time: number) => {
+      callbackRef.current(time)
+      frame = requestAnimationFrame(loop)
+    }
+    frame = requestAnimationFrame(loop)
+    return () => cancelAnimationFrame(frame)
+  }, [enabled, reduced])
+}
+
 export function usePrefersReducedMotion() {
   const [reduced, setReduced] = useState(false)
   useEffect(() => {

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import type { EffectDefinition } from '../../types'
 import { paintRidge } from '../../lib/artwork'
 import { useLoadedImage } from '../../lib/image'
+import { effectArt } from '../../lib/photos'
 import { EffectHint, PictureStatus, ScrollScene, useElementSize } from '../../lib/scroll'
 
 const bayer = [
@@ -25,6 +26,7 @@ function DitherFrame({
   const hostRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const dots = useRef<Dot[]>([])
+  const pointer = useRef({ x: 0.5, y: 0.5, active: false })
   const size = useElementSize(hostRef)
   const loaded = useLoadedImage(src)
   const sampleW = 280
@@ -82,8 +84,12 @@ function DitherFrame({
       const angle = Math.atan2(y - cy, x - cx)
       const dist = Math.hypot(x - cx, y - cy) / Math.max(cx, cy)
       const travel = progress ** 1.1 * (18 + dist * Math.max(w, h) * 0.28)
-      const x2 = x + Math.cos(angle) * travel
-      const y2 = y + Math.sin(angle) * travel * 0.72
+      const px = pointer.current.x * w
+      const py = pointer.current.y * h
+      const shoveDist = Math.hypot(x - px, y - py) || 1
+      const shove = pointer.current.active && shoveDist < 140 ? (1 - shoveDist / 140) * 48 : 0
+      const x2 = x + Math.cos(angle) * travel + ((x - px) / shoveDist) * shove
+      const y2 = y + Math.sin(angle) * travel * 0.72 + ((y - py) / shoveDist) * shove
       ctx.strokeStyle = `rgba(${dot.r}, ${dot.g}, ${dot.b}, 0.9)`
       ctx.lineWidth = Math.max(1, dpr)
       ctx.beginPath()
@@ -96,17 +102,31 @@ function DitherFrame({
   }, [progress, size.height, size.width])
 
   return (
-    <div ref={hostRef} style={{ position: 'relative', width: '100%', height: '100%', background: '#070706' }}>
+    <div
+      ref={hostRef}
+      onPointerMove={(event) => {
+        const rect = event.currentTarget.getBoundingClientRect()
+        pointer.current = {
+          x: (event.clientX - rect.left) / rect.width,
+          y: (event.clientY - rect.top) / rect.height,
+          active: true,
+        }
+      }}
+      onPointerLeave={() => {
+        pointer.current.active = false
+      }}
+      style={{ position: 'relative', width: '100%', height: '100%', background: '#070706' }}
+    >
       <canvas ref={canvasRef} aria-label="Dither explosion" style={{ width: '100%', height: '100%', display: 'block' }} />
       {src && loaded.status !== 'ready' ? <PictureStatus status={loaded.status === 'failed' ? 'failed' : 'loading'} /> : null}
-      <EffectHint style={{ opacity: progress < 0.06 ? 1 : 0 }}>Scroll</EffectHint>
+      <EffectHint style={{ opacity: progress < 0.06 ? 1 : 0 }}>Scroll or move</EffectHint>
     </div>
   )
 }
 
 /** Scroll, and a dithered picture bursts into streaks of light. */
 export function DitherExplosion({
-  src,
+  src = effectArt('dither-explosion'),
   paint,
   progress,
   className,

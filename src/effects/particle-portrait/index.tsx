@@ -2,13 +2,14 @@ import { useEffect, useRef } from 'react'
 import type { EffectDefinition } from '../../types'
 import { paintPortrait } from '../../lib/artwork'
 import { useLoadedImage } from '../../lib/image'
+import { effectArt } from '../../lib/photos'
 import { PictureStatus, useElementSize } from '../../lib/scroll'
 
 type Particle = { x: number; y: number; z: number; r: number; g: number; b: number; ox: number; oy: number }
 
 /** A picture becomes a depth cloud that makes way for the pointer. */
 export function ParticlePortrait({
-  src,
+  src = effectArt('particle-portrait'),
   paint = paintPortrait,
   className,
 }: {

@@ -1,5 +1,6 @@
 import { useId, useRef, useState, type ReactNode } from 'react'
 import type { EffectDefinition } from '../../types'
+import { effectArt } from '../../lib/photos'
 import { clamp } from '../../lib/scroll'
 
 function HousePlate({ mode }: { mode: 'sketch' | 'built' }) {
@@ -92,7 +93,7 @@ export function BeforeAfterHero({
       }}
     >
       <div style={{ position: 'absolute', inset: 0 }}>{before ?? <HousePlate mode="sketch" />}</div>
-      <div style={{ position: 'absolute', inset: 0, clipPath: `inset(0 0 0 ${ratio * 100}%)` }}>{after ?? <HousePlate mode="built" />}</div>
+      <div style={{ position: 'absolute', inset: 0, clipPath: `inset(0 0 0 ${ratio * 100}%)` }}>{after ?? <img src={effectArt('before-after-hero')} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}</div>
       <div style={{ position: 'absolute', top: 16, left: 16, font: '500 12px ui-sans-serif, system-ui, sans-serif', letterSpacing: '0.14em', textTransform: 'uppercase' }}>{beforeLabel}</div>
       <div style={{ position: 'absolute', top: 16, right: 16, font: '500 12px ui-sans-serif, system-ui, sans-serif', letterSpacing: '0.14em', textTransform: 'uppercase' }}>{afterLabel}</div>
       <div

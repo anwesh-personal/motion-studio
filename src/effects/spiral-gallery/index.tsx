@@ -1,3 +1,4 @@
+import { effectArt } from '../../lib/photos'
 import { useEffect, useRef, useState } from 'react'
 import type { EffectDefinition } from '../../types'
 import { useElementSize, usePrefersReducedMotion } from '../../lib/scroll'
@@ -10,15 +11,20 @@ export type SpiralItem = {
 }
 
 const sampleItems: SpiralItem[] = [
-  { id: 'ridge', title: 'Ridge', meta: 'Study', background: 'linear-gradient(160deg, #8ea4b8, #24343f)' },
-  { id: 'harbor', title: 'Harbor', meta: 'Study', background: 'linear-gradient(160deg, #1d4e5f, #d8c3a5)' },
-  { id: 'kiln', title: 'Kiln', meta: 'Study', background: 'linear-gradient(160deg, #c47a5a, #2a211e)' },
-  { id: 'north', title: 'North', meta: 'Study', background: 'linear-gradient(160deg, #d6deea, #1a222e)' },
-  { id: 'archive', title: 'Archive', meta: 'Study', background: 'linear-gradient(160deg, #6e8f55, #1c1916)' },
-  { id: 'field', title: 'Field', meta: 'Study', background: 'linear-gradient(160deg, #e7d7b1, #3d4a32)' },
-  { id: 'signal', title: 'Signal', meta: 'Study', background: 'linear-gradient(160deg, #d6ff6a, #243024)' },
-  { id: 'atlas', title: 'Atlas', meta: 'Study', background: 'linear-gradient(160deg, #efeae2, #3a342c)' },
-]
+  'left top',
+  '30% 20%',
+  'center',
+  '70% 30%',
+  'right top',
+  'left bottom',
+  'center bottom',
+  'right bottom',
+].map((position, index) => ({
+  id: `study-${index + 1}`,
+  title: ['Ridge', 'Harbor', 'Kiln', 'North', 'Archive', 'Field', 'Signal', 'Atlas'][index],
+  meta: 'Study',
+  background: `${position} / cover no-repeat url(${effectArt('spiral-gallery')})`,
+}))
 
 /** Project cards orbit a headline. Drag, or use the wheel. */
 export function SpiralGallery({

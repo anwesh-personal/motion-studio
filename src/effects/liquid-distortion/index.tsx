@@ -2,6 +2,7 @@ import { useEffect, useId, useRef } from 'react'
 import type { EffectDefinition } from '../../types'
 import { paintRidge } from '../../lib/artwork'
 import { useLoadedImage } from '../../lib/image'
+import { effectArt } from '../../lib/photos'
 import { EffectHint, PictureStatus, ScrollScene, riseAndSnap, useElementSize } from '../../lib/scroll'
 
 function LiquidFrame({
@@ -80,7 +81,7 @@ function LiquidFrame({
 
 /** Scroll-driven liquid warp that settles sharp again at the end of the track. */
 export function LiquidDistortion({
-  src,
+  src = effectArt('liquid-distortion'),
   paint,
   progress,
   className,

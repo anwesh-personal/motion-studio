@@ -1,3 +1,4 @@
+import { effectArt } from '../../lib/photos'
 import { useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 import type { EffectDefinition } from '../../types'
@@ -94,7 +95,7 @@ export function VenomButton({
     <div
       ref={hostRef}
       className={className}
-      style={{ position: 'relative', width: '100%', height: '100%', minHeight: 480, background: '#090a08', overflow: 'hidden' }}
+      style={{ position: 'relative', width: '100%', height: '100%', minHeight: 480, background: `center / cover no-repeat url(${effectArt('venom-button')})`, overflow: 'hidden' }}
       onPointerMove={(event) => {
         pointer.current = { x: event.clientX, y: event.clientY, active: true }
       }}
