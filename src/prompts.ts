@@ -63,7 +63,7 @@ const how: Record<string, string> = {
   'god-rays': 'Rotate soft light shafts from one point over a dark scene and a simple foreground shape.',
   'orbital-graph': 'Render an interactive radial hub-and-spoke constellation in SVG with glowing color-coded orbital nodes, animated dashed energy curves, category filter pills, drag-to-rearrange nodes, zoom/pan controls, and a side inspector panel showing the clicked node’s cards.',
   'gesture-particles': 'Render 1,400 glowing particles on a canvas with switchable formations (orb, vortex, nebula, wave). Connect the webcam via getUserMedia and run lightweight mirrored frame-differencing optical motion tracking on an offscreen canvas so hand swipes push currents, pinches pull a vortex, and big waves detonate a burst — with instant pointer fallback when the camera is off.',
-  'villa-tour': 'Build a spatial room-by-room walkthrough with a drag-to-pan + pointer-parallax panoramic camera, dolly-zoom room transitions, floating pulsing doorway portals and feature inspection beacons, a clickable architectural floorplan minimap, and a time-of-day mood switcher (Golden Hour, Twilight, Midnight).',
+  'villa-tour': 'Build a true first-person 3D walkable multi-room tour on HTML5 canvas with zero 3D libraries: project 3D perspective floor tiles, ceiling skylight, 4 walls, glowing nested doorway portals (north/east/south/west), and floating 3D corner artifact pedestals. Support WASD/Arrow walking with wall collision, drag-to-look 360°, click-a-doorway auto-walk transitions into nested deeper rooms (with breadcrumb trail), and a live radar minimap showing player position and sight cone.',
 }
 
 export function aiPrompt(effect: EffectDefinition): string {

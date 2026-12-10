@@ -161,13 +161,13 @@ const custom: Record<string, EffectTips> = {
     bestFor: 'Interactive hero playgrounds, creative agency landing pages, keynote demos & kiosks',
   },
   'villa-tour': {
-    props: ['src?: string', 'rooms?: VillaRoom[]', 'className?: string'],
+    props: ['rooms?: TourRoom[]', 'className?: string'],
     ideas: [
-      'Use it for SaaS product tours: turn the 4 rooms into your 4 product pillars (e.g. Onboarding Courtyard → Core Engine Pavilion → Analytics Terrace → Security Vault) with clickable feature pins.',
-      'Pass distinct room photographs via `rooms[i].src` so real-estate or hospitality listings let visitors walk room-by-room across an entire estate.',
-      'Add a "Book private tour" or "Start free trial" CTA button inside the floating feature card.',
+      'Traditional coders: pass your own `rooms` array (`{ id, name, parentId, accent, doors, artifacts }`) — connect doors across infinite nesting levels (`Entrance → AI Standards → Sidechain Vault → XRPL Anchor Sanctum`) in plain JSON.',
+      'AI coders (Cursor/Codex/AG): run `npx github:anwesh-personal/motion-studio add villa-tour` and tell your agent "Replace DEFAULT_TOUR_ROOMS with rooms for our product pillars [X, Y, Z] and add 2 corner pedestals per room."',
+      'Visitors can roam every corner with WASD/Arrows or "Hold to Walk", drag 360° to look around, click any glowing doorway to walk straight through, and track their facing cone on the live radar.',
     ],
-    bestFor: 'Luxury real estate, hospitality & resorts, spatial SaaS product walkthroughs, interactive agency showrooms',
+    bestFor: 'Interactive product headquarters (e.g. AI Standards: Sidechain, Nexus, Harnesses, RathOS), 3D showrooms, virtual villas & museums',
   },
 }
 

@@ -63,6 +63,6 @@ export { GodRays } from './effects/god-rays'
 export { OrbitalGraph } from './effects/orbital-graph'
 export type { OrbitalNode, OrbitalCategory } from './effects/orbital-graph'
 export { GestureParticles } from './effects/gesture-particles'
-export { VillaTour } from './effects/villa-tour'
-export type { VillaRoom, VillaHotspot } from './effects/villa-tour'
+export { VillaTour, DEFAULT_TOUR_ROOMS } from './effects/villa-tour'
+export type { TourRoom, TourDoor, TourArtifact, WallSide, ArtifactShape } from './effects/villa-tour'
 
