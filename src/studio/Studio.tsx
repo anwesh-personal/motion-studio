@@ -2,12 +2,22 @@ import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { driverLabel, effects, type EffectDriver } from 'motion-studio'
 import { aiPrompt } from '../prompts'
 import { imageFor } from '../lib/photos'
+import { downloadSocialCard, effectShareUrl, renderSocialCard, shareCopy, socialLinks } from '../share'
 import { cliCommand, standaloneCode, usageSnippet } from '../standalone'
 import { tipsFor } from '../tips'
 import './studio.css'
 
 const drivers: EffectDriver[] = ['pointer', 'time', 'scroll', 'hover', 'drag']
-const spotlightIds = ['villa-tour', 'orbital-graph', 'gesture-particles', 'book-flip', 'sky-tear', 'particle-portrait']
+const featuredIds = ['villa-tour', 'orbital-graph', 'gesture-particles', 'neural-loom', 'xray-scanner', 'celestial-horizon']
+const HOME_TITLE = 'Motion Studio — Anwesh Rath'
+
+function initialSelection(): { id: string; cards: boolean } {
+  const fallback = effects[0]?.id ?? ''
+  if (typeof window === 'undefined') return { id: fallback, cards: true }
+  const id = new URLSearchParams(window.location.search).get('effect')
+  if (id && effects.some((effect) => effect.id === id)) return { id, cards: false }
+  return { id: fallback, cards: true }
+}
 
 const installOptions = [
   {
@@ -73,16 +83,22 @@ function downloadFile(filename: string, contents: string) {
 }
 
 export function Studio() {
+  const [boot] = useState(initialSelection)
   const [query, setQuery] = useState('')
   const [driver, setDriver] = useState<EffectDriver | 'all' | 'premium'>('all')
-  const [openId, setOpenId] = useState<string>(effects[0]?.id ?? '')
-  const [cards, setCards] = useState(true)
+  const [openId, setOpenId] = useState(boot.id)
+  const [cards, setCards] = useState(boot.cards)
   const [rail, setRail] = useState(() => (typeof window !== 'undefined' ? window.innerWidth >= 960 : true))
   const [reduced, setReduced] = useState(false)
   const [stageKey, setStageKey] = useState(0)
   const [installTab, setInstallTab] = useState<(typeof installOptions)[number]['id']>('cli')
   const [workTab, setWorkTab] = useState<WorkbenchTab>('code')
+  const [shareId, setShareId] = useState<string | null>(null)
+  const [shareNonce, setShareNonce] = useState(0)
+  const [canShare, setCanShare] = useState(false)
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const shareRef = useRef<HTMLDialogElement>(null)
+  const shareCanvasRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -90,6 +106,32 @@ export function Studio() {
     apply()
     media.addEventListener('change', apply)
     return () => media.removeEventListener('change', apply)
+  }, [])
+
+  useEffect(() => {
+    setCanShare(typeof navigator.share === 'function')
+  }, [])
+
+  useEffect(() => {
+    if (!cards) {
+      const current = effects.find((effect) => effect.id === openId)
+      if (current) document.title = `${current.name} — Motion Studio`
+    }
+    const onPop = () => {
+      const id = new URLSearchParams(window.location.search).get('effect')
+      const found = id ? effects.find((effect) => effect.id === id) : undefined
+      if (found) {
+        setOpenId(found.id)
+        setCards(false)
+        setStageKey((k) => k + 1)
+        document.title = `${found.name} — Motion Studio`
+      } else {
+        setCards(true)
+        document.title = HOME_TITLE
+      }
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
   }, [])
 
   const stats = useMemo(() => {
@@ -120,13 +162,29 @@ export function Studio() {
   const usage = useMemo(() => (open ? usageSnippet(open) : ''), [open])
   const tips = useMemo(() => (open ? tipsFor(open) : null), [open])
   const activeInstall = installOptions.find((o) => o.id === installTab) ?? installOptions[0]
+  const featured = featuredIds
+    .map((id) => effects.find((effect) => effect.id === id))
+    .filter((effect): effect is NonNullable<typeof effect> => Boolean(effect))
+  const shareEffect = effects.find((effect) => effect.id === shareId) ?? null
+  const shareUrls = shareEffect ? effectShareUrl(shareEffect) : null
+  const shareIntents = shareEffect ? socialLinks(shareEffect) : null
 
   function choose(id: string, tab?: WorkbenchTab) {
-    setOpenId(id)
+    const effect = effects.find((item) => item.id === id)
+    if (!effect) return
+    setOpenId(effect.id)
     setCards(false)
     setStageKey((k) => k + 1)
     if (tab) setWorkTab(tab)
     if (window.innerWidth < 960) setRail(false)
+    window.history.replaceState(null, '', '?effect=' + effect.id)
+    document.title = `${effect.name} — Motion Studio`
+  }
+
+  function showDashboard() {
+    setCards(true)
+    window.history.replaceState(null, '', window.location.pathname)
+    document.title = HOME_TITLE
   }
 
   function step(delta: number) {
@@ -134,14 +192,48 @@ export function Studio() {
     if (next) choose(next.id)
   }
 
+  function openShare(id: string) {
+    setShareId(id)
+    setShareNonce((n) => n + 1)
+  }
+
+  async function nativeShare() {
+    if (!shareEffect || !navigator.share) return
+    const urls = effectShareUrl(shareEffect)
+    try {
+      await navigator.share({
+        title: `${shareEffect.name} — Motion Studio`,
+        text: shareCopy(shareEffect),
+        url: urls.canonical,
+      })
+    } catch {
+      /* dismissed */
+    }
+  }
+
+  useEffect(() => {
+    if (!shareEffect || shareNonce === 0) return
+    const dialog = shareRef.current
+    if (dialog && !dialog.open) dialog.showModal()
+    const canvas = shareCanvasRef.current
+    if (!canvas) return
+    const id = shareEffect.id
+    let alive = true
+    void renderSocialCard(canvas, shareEffect, () => alive && id === shareEffect.id)
+    return () => {
+      alive = false
+    }
+  }, [shareEffect, shareNonce])
+
   useEffect(() => {
     if (cards) return
     const onKey = (event: KeyboardEvent) => {
       const tag = (event.target as HTMLElement | null)?.tagName
       if (tag === 'INPUT' || tag === 'TEXTAREA') return
+      if (shareRef.current?.open || dialogRef.current?.open) return
       if (event.key === 'ArrowRight') step(1)
       if (event.key === 'ArrowLeft') step(-1)
-      if (event.key === 'Escape') setCards(true)
+      if (event.key === 'Escape') showDashboard()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -185,23 +277,21 @@ export function Studio() {
               {rail ? 'Hide index' : 'Index'}
             </button>
             <a className="brand" href="https://www.anwe.sh" target="_blank" rel="noreferrer">
-              Anwesh Rath
-              <span>anwe.sh</span>
+              Anwesh Rath <span>· anwe.sh</span>
             </a>
-          </div>
-          <div className="title-block">
-            <h1>Motion Studio</h1>
-            <p>{effects.length} standalone React effects · Code · CLI · AI Prompts</p>
           </div>
           <div className="top-actions">
             <div className="seg" role="group" aria-label="View mode">
-              <button type="button" aria-pressed={cards} onClick={() => setCards(true)}>
+              <button type="button" aria-pressed={cards} onClick={showDashboard}>
                 Dashboard
               </button>
-              <button type="button" aria-pressed={!cards} onClick={() => setCards(false)}>
+              <button type="button" aria-pressed={!cards} onClick={() => { if (cards && open) choose(open.id) }}>
                 Stage
               </button>
             </div>
+            <a className="ghost" href="https://github.com/anwesh-personal/motion-studio" target="_blank" rel="noreferrer">
+              ★ GitHub
+            </a>
             <button type="button" className="ghost" onClick={() => dialogRef.current?.showModal()}>
               Add
             </button>
@@ -210,85 +300,71 @@ export function Studio() {
 
         {cards ? (
           <div className="board">
-            {/* Dashboard Bento Overview */}
-            <section className="dash" aria-label="Studio dashboard">
-              <div className="dash-card dash-kpis">
-                <div className="dash-eyebrow">Catalog Telemetry</div>
-                <div className="kpi-grid">
-                  <div>
-                    <strong>{stats.total}</strong>
-                    <span>Effects</span>
-                  </div>
-                  <div>
-                    <strong>{stats.premiumCount}</strong>
-                    <span>Premium</span>
-                  </div>
-                  <div>
-                    <strong>0</strong>
-                    <span>Runtime Deps</span>
-                  </div>
-                  <div>
-                    <strong>MIT</strong>
-                    <span>Open Source</span>
-                  </div>
-                </div>
-                <div className="spotlight">
-                  <span>Spotlight</span>
-                  <div className="spot-pills">
-                    {spotlightIds.map((id) => {
-                      const item = effects.find((e) => e.id === id)
-                      if (!item) return null
-                      return (
-                        <button key={id} type="button" onClick={() => choose(id, 'code')}>
-                          {item.name} →
-                        </button>
-                      )
-                    })}
-                  </div>
+            <header className="hero">
+              <div className="hero-glow" aria-hidden="true" />
+              <p className="dash-eyebrow">Creative coding catalog</p>
+              <h1>Motion Studio</h1>
+              <p>Standalone React + TypeScript effects. Copy the component, install with one command, or hand the prompt to an agent.</p>
+              <div className="stat-pills">
+                <span>{stats.total} Effects</span>
+                <span>{stats.premiumCount} Premium</span>
+                <span>0 Runtime Deps</span>
+                <span>v1.1.0 · MIT</span>
+              </div>
+            </header>
+
+            <section className="bento" aria-label="Featured effects and install">
+              <div className="dash-card feature-card">
+                <div className="dash-eyebrow">Featured</div>
+                <div className="feature-grid">
+                  {featured.map((effect) => (
+                    <button key={effect.id} type="button" className="feature-tile" onClick={() => choose(effect.id)}>
+                      <img src={imageFor(effect.id)} alt="" />
+                      <span>{effect.name}</span>
+                    </button>
+                  ))}
                 </div>
               </div>
 
               <div className="dash-card dash-install">
-                <div className="dash-head">
-                  <div className="dash-eyebrow">Install Anywhere · Manual or AI</div>
-                  <div className="mini-tabs" role="tablist">
-                    {installOptions.map((opt) => (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={installTab === opt.id}
-                        onClick={() => setInstallTab(opt.id)}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
-                  </div>
+                <div className="dash-eyebrow">Install</div>
+                <div className="mini-tabs" role="tablist" aria-label="Install method">
+                  {installOptions.map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={installTab === opt.id}
+                      onClick={() => setInstallTab(opt.id)}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
                 </div>
                 <p className="dash-note">{activeInstall.note}</p>
                 <div className="cmd-row">
                   <code>{activeInstall.cmd}</code>
                   <CopyButton text={activeInstall.cmd} idle="Copy" done="Copied!" />
                 </div>
-              </div>
-
-              <div className="dash-card dash-bars">
-                <div className="dash-eyebrow">Interaction Mix · Click to Filter</div>
-                <div className="bar-list">
+                <div className="dash-eyebrow mix-label">Interaction</div>
+                <div className="mix" role="group" aria-label="Filter by interaction">
                   {stats.byDriver.map(({ driver: d, count }) => {
                     const active = driver === d
                     return (
                       <button
                         key={d}
                         type="button"
-                        className={active ? 'bar-row active' : 'bar-row'}
+                        className={active ? 'mix-pill active' : 'mix-pill'}
+                        aria-pressed={active}
                         onClick={() => setDriver(active ? 'all' : d)}
                       >
-                        <span className="bar-name">{driverLabel[d]}</span>
-                        <span className="bar-track">
-                          <span className="bar-fill" style={{ width: `${Math.round((count / stats.maxDriver) * 100)}%` }} />
+                        <span className="mix-top">
+                          <span>{driverLabel[d]}</span>
+                          <span className="mix-val">{count}</span>
                         </span>
-                        <span className="bar-val">{count}</span>
+                        <span className="mix-track" aria-hidden="true">
+                          <span className="mix-fill" style={{ width: `${Math.round((count / stats.maxDriver) * 100)}%` }} />
+                        </span>
                       </button>
                     )
                   })}
@@ -296,28 +372,22 @@ export function Studio() {
               </div>
             </section>
 
-            {/* Filter Bar */}
             <div className="filters">
               <label className="search">
                 <span>Search</span>
                 <input
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
-                  placeholder={`Filter ${effects.length} effects by name or feel...`}
+                  placeholder={`Filter ${effects.length} effects`}
                 />
               </label>
-              <div className="chips" role="group" aria-label="Filter by interaction">
+              <div className="chips" role="group" aria-label="Catalog scope">
                 <button type="button" aria-pressed={driver === 'all'} onClick={() => setDriver('all')}>
                   All ({effects.length})
                 </button>
                 <button type="button" className="chip-pro" aria-pressed={driver === 'premium'} onClick={() => setDriver('premium')}>
                   Premium ({stats.premiumCount})
                 </button>
-                {drivers.map((item) => (
-                  <button key={item} type="button" aria-pressed={driver === item} onClick={() => setDriver(item)}>
-                    {driverLabel[item]}
-                  </button>
-                ))}
               </div>
             </div>
 
@@ -348,6 +418,9 @@ export function Studio() {
                           Code
                         </button>
                         <CopyButton text={aiPrompt(effect)} idle="Prompt" done="Copied" quiet />
+                        <button type="button" className="ghost small" onClick={() => openShare(effect.id)}>
+                          Share
+                        </button>
                       </div>
                     </div>
                   </article>
@@ -379,6 +452,9 @@ export function Studio() {
                   </button>
                   <button type="button" className="ghost" onClick={() => setStageKey((k) => k + 1)}>
                     Replay
+                  </button>
+                  <button type="button" className="ghost" onClick={() => openShare(open.id)}>
+                    Share
                   </button>
                   <CopyButton text={code} idle="Copy .tsx" done="Copied!" />
                 </div>
@@ -537,6 +613,57 @@ export function Studio() {
         <div className="dialog-actions">
           <button type="button" className="solid" onClick={() => dialogRef.current?.close()}>Close</button>
         </div>
+      </dialog>
+
+      <dialog ref={shareRef} className="share-dialog" aria-labelledby="share-title">
+        {shareEffect && shareUrls && shareIntents ? (
+          <>
+            <div className="share-head">
+              <div>
+                <p className="dash-eyebrow">Share</p>
+                <h2 id="share-title">{shareEffect.name}</h2>
+                <p>{shareEffect.summary}</p>
+              </div>
+              <button type="button" className="ghost" onClick={() => shareRef.current?.close()}>
+                Close
+              </button>
+            </div>
+            <canvas
+              ref={shareCanvasRef}
+              className="share-canvas"
+              width={1200}
+              height={630}
+              aria-label={`${shareEffect.name} social preview, 1200 by 630`}
+            />
+            <p className="share-meta">1200×630 social card</p>
+            {shareUrls.local ? (
+              <p className="dash-note">Social buttons use the GitHub repo. Copy Link keeps this page’s ?effect= URL.</p>
+            ) : null}
+            <div className="share-link">
+              <code>{shareUrls.deepLink}</code>
+            </div>
+            <div className="share-actions">
+              <button type="button" className="solid" onClick={() => void downloadSocialCard(shareEffect)}>
+                Download PNG Card
+              </button>
+              <CopyButton text={shareUrls.deepLink} idle="Copy Link" done="Copied" />
+              <CopyButton text={shareCopy(shareEffect)} idle="Copy Post Text" done="Copied" />
+            </div>
+            <div className="share-social">
+              <a className="ghost" href={shareIntents.x} target="_blank" rel="noreferrer">X</a>
+              <a className="ghost" href={shareIntents.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
+              <a className="ghost" href={shareIntents.reddit} target="_blank" rel="noreferrer">Reddit</a>
+              <a className="ghost" href={shareIntents.whatsapp} target="_blank" rel="noreferrer">WhatsApp</a>
+              {canShare ? (
+                <button type="button" className="ghost" onClick={() => void nativeShare()}>
+                  Share…
+                </button>
+              ) : null}
+            </div>
+          </>
+        ) : (
+          <h2 id="share-title">Share</h2>
+        )}
       </dialog>
     </div>
   )
