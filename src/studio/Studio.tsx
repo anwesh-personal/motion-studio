@@ -25,13 +25,13 @@ const installOptions = [
   {
     id: 'npm',
     label: 'npm install',
-    note: 'Import any of the 55 React components directly as a package.',
+    note: 'Import any of the 72 React components directly as a package.',
     cmd: 'npm install github:anwesh-personal/motion-studio',
   },
   {
     id: 'clone',
     label: 'Run Studio locally',
-    note: 'Clone and run this interactive 55-effect studio on localhost.',
+    note: 'Clone and run this interactive 72-effect studio on localhost.',
     cmd: 'git clone https://github.com/anwesh-personal/motion-studio.git && cd motion-studio && npm i && npm run dev',
   },
 ] as const
@@ -467,7 +467,7 @@ export function Studio() {
                         <span>Cursor · Codex · Antigravity · Claude Code</span>
                         <CopyButton text="npx github:anwesh-personal/motion-studio init-agent --target all" idle="Copy" done="Copied" quiet />
                       </div>
-                      <pre className="code-box compact">{`# Teach your AI IDE all 55 effects + rules:\nnpx github:anwesh-personal/motion-studio init-agent --target all\n\n# Then ask your agent:\n"Add ${open.name} to my hero section using /hero.jpg"`}</pre>
+                      <pre className="code-box compact">{`# Teach your AI IDE all 72 effects + rules:\nnpx github:anwesh-personal/motion-studio init-agent --target all\n\n# Then ask your agent:\n"Add ${open.name} to my hero section using /hero.jpg"`}</pre>
                     </div>
                   </div>
                   <div className="wb-block">

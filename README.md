@@ -4,11 +4,19 @@
 
 Copy a self-contained `.tsx` file, install any component via the `npx` CLI (shadcn-style), import directly from GitHub, or hand the standalone prompt / skill to **Cursor, Codex, Antigravity, or Claude Code**.
 
+![v1.1.0](https://img.shields.io/badge/v1.1.0-111111?style=flat-square)
+![72 Effects](https://img.shields.io/badge/Effects-72-f5f2eb?style=flat-square)
 ![License: MIT](https://img.shields.io/badge/License-MIT-e7ff6a?style=flat-square)
 ![React 18+](https://img.shields.io/badge/React-18%2B-61dafb?style=flat-square)
 ![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178c6?style=flat-square)
 ![Zero Runtime Deps](https://img.shields.io/badge/Runtime%20Deps-0-22c55e?style=flat-square)
-![72 Effects](https://img.shields.io/badge/Effects-72-f5f2eb?style=flat-square)
+
+## What's in v1.1.0
+
+- **First-person 3D walkable multi-room tour** — `villa-tour` walks linked rooms in a spatial engine.
+- **Webcam hand-gesture particles** — `gesture-particles` drives the field from your hands.
+- **Radial orbital constellation graph** — `orbital-graph` is a zoomable relationship map.
+- **14 newly engineered flagship interactive showcases** — `neural-loom`, `sculpture-study`, `material-foundry`, `bionic-telemetry`, `organic-circuit`, `dual-synthesis`, `xray-scanner`, `cloud-command`, `longevity-matrix`, `ferrofluid-canvas`, `blueprint-grid`, `clause-inspector`, `aurora-monolith`, `celestial-horizon`.
 
 ---
 
