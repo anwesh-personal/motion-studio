@@ -5,6 +5,7 @@ import { imageFor } from '../lib/photos'
 import { downloadSocialCard, effectShareUrl, renderSocialCard, shareCopy, socialLinks } from '../share'
 import { cliCommand, standaloneCode, usageSnippet } from '../standalone'
 import { tipsFor } from '../tips'
+import { Logo } from './Logo'
 import './studio.css'
 
 const drivers: EffectDriver[] = ['pointer', 'time', 'scroll', 'hover', 'drag']
@@ -187,6 +188,13 @@ export function Studio() {
     document.title = HOME_TITLE
   }
 
+  function goHome() {
+    setCards(true)
+    window.history.replaceState(null, '', '/')
+    document.title = HOME_TITLE
+    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })
+  }
+
   function step(delta: number) {
     const next = effects[(openIndex + delta + effects.length) % effects.length]
     if (next) choose(next.id)
@@ -273,12 +281,16 @@ export function Studio() {
       <div className="main">
         <header className="top">
           <div className="top-left">
+            <button type="button" className="brand-lockup" onClick={goHome} aria-label="Motion Studio, back to dashboard">
+              <Logo />
+              <span className="brand-type">
+                <strong>Motion Studio</strong>
+                <em>by Anwesh Rath</em>
+              </span>
+            </button>
             <button type="button" className="ghost" aria-pressed={rail} onClick={() => setRail((value) => !value)}>
               {rail ? 'Hide index' : 'Index'}
             </button>
-            <a className="brand" href="https://www.anwe.sh" target="_blank" rel="noreferrer">
-              Anwesh Rath <span>· anwe.sh</span>
-            </a>
           </div>
           <div className="top-actions">
             <div className="seg" role="group" aria-label="View mode">

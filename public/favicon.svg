@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" fill="none">
+  <defs>
+    <linearGradient id="ms-obsidian" x1="16" y1="1" x2="16" y2="31" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#171b24"/>
+      <stop offset="48%" stop-color="#0c0e14"/>
+      <stop offset="100%" stop-color="#07080c"/>
+    </linearGradient>
+    <linearGradient id="ms-rim" x1="16" y1="0.5" x2="16" y2="31.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.82"/>
+      <stop offset="36%" stop-color="#ffffff" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#38e8b0" stop-opacity="0.28"/>
+    </linearGradient>
+    <linearGradient id="ms-glyph" x1="8.5" y1="12" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e7ff6a"/>
+      <stop offset="64%" stop-color="#e7ff6a"/>
+      <stop offset="100%" stop-color="#38e8b0"/>
+    </linearGradient>
+    <linearGradient id="ms-arc" x1="6" y1="8" x2="27" y2="12" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e7ff6a" stop-opacity="0.45"/>
+      <stop offset="48%" stop-color="#e7ff6a"/>
+      <stop offset="100%" stop-color="#38e8b0"/>
+    </linearGradient>
+  </defs>
+  <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="8.6" fill="url(#ms-obsidian)" stroke="url(#ms-rim)" stroke-width="1"/>
+  <path d="M5.95 10.2A11.6 11.6 0 0 1 26.05 10.2" stroke="url(#ms-arc)" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="26.05" cy="10.2" r="1.2" fill="#e7ff6a"/>
+  <path d="M8.55 23.7V13.15L16 19.05L23.45 13.15V23.7" stroke="url(#ms-glyph)" stroke-width="2.55" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
